@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import WebView from 'react-native-webview';
 import { StyleProp, ViewStyle } from 'react-native';
+
+export interface MapWebViewRef {
+  send: (msg: object) => void;
+}
 
 interface Props {
   html: string;
@@ -9,9 +13,27 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
-export default function MapWebView({ html, onMessage, onError, style }: Props) {
+const MapWebView = forwardRef<MapWebViewRef, Props>(function MapWebView(
+  { html, onMessage, onError, style }, ref
+) {
+  const webRef = useRef<WebView>(null);
+
+  useImperativeHandle(ref, () => ({
+    send: (msg: object) => {
+      const js = `
+        (function(){
+          try { window.dispatchEvent(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify(msg))} })); }
+          catch(e){}
+        })();
+        true;
+      `;
+      webRef.current?.injectJavaScript(js);
+    },
+  }));
+
   return (
     <WebView
+      ref={webRef}
       source={{ html }}
       style={style}
       onMessage={onMessage}
@@ -28,4 +50,6 @@ export default function MapWebView({ html, onMessage, onError, style }: Props) {
       allowsBackForwardNavigationGestures={false}
     />
   );
-}
+});
+
+export default MapWebView;
