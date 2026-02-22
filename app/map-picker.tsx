@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, Pressable, Platform,
   ActivityIndicator,
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import WebView from 'react-native-webview';
+import MapWebView from '@/components/MapWebView';
 import { Colors } from '@/constants/colors';
 import { useApp } from '@/context/AppContext';
 
@@ -229,7 +229,6 @@ export default function MapPickerScreen() {
   const insets = useSafeAreaInsets();
   const { setPickedLocation } = useApp();
   const [loading, setLoading] = useState(true);
-  const webRef = useRef<any>(null);
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
   // Fallback: dismiss our RN loading overlay after 10s
@@ -285,26 +284,11 @@ export default function MapPickerScreen() {
       </View>
 
       <View style={styles.mapWrap}>
-        <WebView
-          ref={webRef}
-          source={{ html: buildMapHTML(MAPBOX_TOKEN) }}
+        <MapWebView
+          html={buildMapHTML(MAPBOX_TOKEN)}
           style={styles.webview}
           onMessage={handleMessage}
-          onLoadEnd={() => {
-            // Give JS a few seconds to fire MAP_READY; if not, clear after 12s total
-            setTimeout(() => setLoading(false), 12000);
-          }}
           onError={() => setLoading(false)}
-          onHttpError={() => setLoading(false)}
-          javaScriptEnabled
-          domStorageEnabled
-          geolocationEnabled
-          allowsInlineMediaPlayback
-          mediaPlaybackRequiresUserAction={false}
-          originWhitelist={['*']}
-          mixedContentMode="always"
-          allowsBackForwardNavigationGestures={false}
-          cacheEnabled={false}
         />
         {loading && (
           <View style={styles.loadingOverlay}>
