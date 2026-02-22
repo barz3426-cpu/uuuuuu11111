@@ -79,15 +79,19 @@ shared/schema.ts           # Drizzle schema: users, stores, products, orders, dr
 - GET /api/stats — Admin dashboard stats
 
 ## Default Admin Account
-- Email: admin@khadamati.sa
+- Email: admin@khadamati.iq
 - Password: admin123
 
 ## Color Palette
-- Primary: `#00B4A6` (Teal)
-- Dark: `#0B1929` (Navy)
+- Primary: `#0EA5E9` (Sky Blue)
+- Dark: `#0C4A6E` (Deep Sky)
 - Orange: `#FF6B35` (Store owner)
 - Warning: `#F59E0B` (Driver)
 - Purple: `#7C3AED` (Admin)
+
+## Currency
+- Iraqi Dinar (د.ع) throughout the app
+- Store locations use Baghdad, Iraq coordinates
 
 ## Key Features
 - Real authentication with JWT (30-day tokens)

@@ -15,6 +15,7 @@ export const users = pgTable("users", {
   status: text("status").notNull().default("active"),
   avatar: text("avatar"),
   storeId: varchar("store_id"),
+  replitId: text("replit_id"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

@@ -4,6 +4,9 @@ import { storage } from "./storage";
 import { insertUserSchema, insertStoreSchema, insertProductSchema } from "@shared/schema";
 import * as bcrypt from "bcryptjs";
 import * as jwt from "jsonwebtoken";
+import { getUserInfo } from "@replit/repl-auth";
+import * as fs from "fs";
+import * as path from "path";
 
 const JWT_SECRET = process.env.JWT_SECRET || "khadamati_secret_2026";
 
@@ -82,6 +85,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(omitPassword(user));
     } catch {
       res.sendStatus(500);
+    }
+  });
+
+  app.get("/auth/replit", (req, res) => {
+    const templatePath = path.resolve(process.cwd(), "server", "templates", "replit-auth.html");
+    const html = fs.readFileSync(templatePath, "utf-8");
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.send(html);
+  });
+
+  app.get("/api/auth/replit-token", async (req, res) => {
+    try {
+      const replitUser = getUserInfo(req);
+      if (!replitUser || !replitUser.id) {
+        return res.status(401).json({ message: "Not authenticated with Replit" });
+      }
+
+      let user = await storage.getUserByReplitId(String(replitUser.id));
+
+      if (!user) {
+        const syntheticEmail = `replit_${replitUser.id}@replit.user`;
+        const existingByEmail = await storage.getUserByEmail(syntheticEmail);
+        if (existingByEmail) {
+          user = existingByEmail;
+          await storage.updateUser(user.id, { replitId: String(replitUser.id) } as any);
+          user = { ...user, replitId: String(replitUser.id) };
+        } else {
+          const randomPassword = await bcrypt.hash(Math.random().toString(36) + Date.now(), 10);
+          user = await storage.createUser({
+            name: replitUser.name || replitUser.login || "Replit User",
+            email: syntheticEmail,
+            password: randomPassword,
+            role: "customer",
+            replitId: String(replitUser.id),
+          } as any);
+        }
+      }
+
+      if (user.status === "blocked") {
+        return res.status(403).json({ message: "تم حظر حسابك. تواصل مع الإدارة" });
+      }
+
+      const token = jwt.sign(omitPassword(user), JWT_SECRET, { expiresIn: "30d" });
+      res.json({ token, user: omitPassword(user) });
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
     }
   });
 
