@@ -1,14 +1,15 @@
 import React, { useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, Pressable, Platform,
-  ActivityIndicator, Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import WebView from 'react-native-webview';
 import { Colors } from '@/constants/colors';
+import { useApp } from '@/context/AppContext';
 
 const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
 
@@ -235,6 +236,7 @@ function buildMapHTML(token: string): string {
 
 export default function MapPickerScreen() {
   const insets = useSafeAreaInsets();
+  const { setPickedLocation } = useApp();
   const [loading, setLoading] = useState(true);
   const webRef = useRef<any>(null);
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
@@ -243,12 +245,8 @@ export default function MapPickerScreen() {
     try {
       const data = JSON.parse(event.nativeEvent.data);
       if (data.type === 'LOCATION_CONFIRMED') {
+        setPickedLocation({ lat: data.lat, lng: data.lng, address: data.address });
         router.back();
-        router.setParams({
-          pickedLat: String(data.lat),
-          pickedLng: String(data.lng),
-          pickedAddress: data.address,
-        });
       }
     } catch {}
   };

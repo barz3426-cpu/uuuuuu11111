@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable,
   Platform, TextInput, Alert, Image, ActivityIndicator,
@@ -6,7 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Colors } from '@/constants/colors';
 import { useApp } from '@/context/AppContext';
@@ -19,13 +19,11 @@ const PAYMENT_METHODS = [
 
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
-  const { cart, removeFromCart, updateCartQty, cartTotal, placeOrder, stores } = useApp();
-  const params = useLocalSearchParams<{ pickedLat?: string; pickedLng?: string; pickedAddress?: string }>();
+  const { cart, removeFromCart, updateCartQty, cartTotal, placeOrder, stores, pickedLocation, setPickedLocation } = useApp();
 
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   const [placing, setPlacing] = useState(false);
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [payMethod, setPayMethod] = useState('cash');
 
   const storeId = cart[0]?.storeId;
@@ -35,16 +33,13 @@ export default function CartScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const bottomPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
-  // Receive picked location from map picker
-  useFocusEffect(
-    useCallback(() => {
-      if (params.pickedLat && params.pickedLng && params.pickedAddress) {
-        setCoords({ lat: parseFloat(params.pickedLat), lng: parseFloat(params.pickedLng) });
-        setAddress(params.pickedAddress);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-    }, [params.pickedLat, params.pickedLng, params.pickedAddress])
-  );
+  // Sync picked location from context into local state
+  useEffect(() => {
+    if (pickedLocation) {
+      setAddress(pickedLocation.address);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  }, [pickedLocation]);
 
   const handleOpenMap = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -70,6 +65,7 @@ export default function CartScreen() {
       address,
       note,
     });
+    setPickedLocation(null);
     setPlacing(false);
     router.replace('/(customer)/orders');
   };
@@ -169,17 +165,17 @@ export default function CartScreen() {
 
           {/* Map picker button */}
           <Pressable style={styles.mapPickerBtn} onPress={handleOpenMap}>
-            <LinearGradient colors={coords ? ['#00B4A6', '#007A70'] : ['#1E3A5F', '#0F2340']} style={styles.mapPickerGrad}>
+            <LinearGradient colors={pickedLocation ? ['#00B4A6', '#007A70'] : ['#1E3A5F', '#0F2340']} style={styles.mapPickerGrad}>
               <View style={styles.mapPickerLeft}>
                 <View style={styles.mapPickerIconWrap}>
                   <Ionicons name="map" size={22} color="#fff" />
                 </View>
                 <View style={styles.mapPickerText}>
                   <Text style={styles.mapPickerTitle}>
-                    {coords ? 'تم تحديد الموقع ✓' : 'تحديد الموقع على الخريطة'}
+                    {pickedLocation ? 'تم تحديد الموقع ✓' : 'تحديد الموقع على الخريطة'}
                   </Text>
                   <Text style={styles.mapPickerSub}>
-                    {coords ? `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}` : 'اضغط لفتح خريطة Mapbox'}
+                    {pickedLocation ? `${pickedLocation.lat.toFixed(4)}, ${pickedLocation.lng.toFixed(4)}` : 'اضغط لفتح خريطة Mapbox'}
                   </Text>
                 </View>
               </View>
@@ -188,7 +184,7 @@ export default function CartScreen() {
           </Pressable>
 
           {/* Address preview / manual input */}
-          {(address || coords) && (
+          {(address || pickedLocation) && (
             <View style={styles.addressPreview}>
               <Ionicons name="pin" size={15} color={Colors.teal} style={{ marginTop: 2 }} />
               <Text style={styles.addressPreviewText} numberOfLines={3}>{address}</Text>

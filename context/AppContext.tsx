@@ -51,6 +51,12 @@ export interface Order {
   note?: string;
 }
 
+export interface PickedLocation {
+  lat: number;
+  lng: number;
+  address: string;
+}
+
 interface AppContextValue {
   role: UserRole;
   setRole: (role: UserRole) => void;
@@ -66,6 +72,8 @@ interface AppContextValue {
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   stores: Store[];
   products: Product[];
+  pickedLocation: PickedLocation | null;
+  setPickedLocation: (loc: PickedLocation | null) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -199,6 +207,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [stores] = useState<Store[]>(INITIAL_STORES);
   const [products] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [pickedLocation, setPickedLocation] = useState<PickedLocation | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -268,7 +277,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     cartTotal, cartCount,
     orders, placeOrder, updateOrderStatus,
     stores, products,
-  }), [role, cart, orders, stores, products, cartTotal, cartCount]);
+    pickedLocation, setPickedLocation,
+  }), [role, cart, orders, stores, products, cartTotal, cartCount, pickedLocation]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
