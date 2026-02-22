@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, Pressable,
-  Platform, ScrollView,
+  Platform, ScrollView, Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -82,7 +82,11 @@ function ProductCard({ product, cartQty, onAdd, onRemove }: {
     <View style={[styles.productCard, !product.available && styles.productCardDisabled]}>
       <View style={styles.productBody}>
         <View style={styles.productImgWrap}>
-          <Ionicons name="cube-outline" size={30} color={Colors.teal} />
+          {product.image ? (
+            <Image source={product.image} resizeMode="cover" style={{ width: 72, height: 72, borderRadius: 14 }} />
+          ) : (
+            <Ionicons name="cube-outline" size={30} color={Colors.teal} />
+          )}
           {!product.available && (
             <View style={styles.unavailableOverlay}>
               <Text style={styles.unavailableText}>غير متاح</Text>
@@ -160,8 +164,14 @@ export default function StoreDetailScreen() {
         </View>
 
         <View style={styles.storeHero}>
-          <View style={styles.storeIconCircle}>
-            <Ionicons name="storefront" size={38} color="#fff" />
+          <View style={styles.storeImgWrap}>
+            {store.image ? (
+              <Image source={store.image} resizeMode="cover" style={styles.storeImgBanner} />
+            ) : (
+              <View style={styles.storeIconCircle}>
+                <Ionicons name="storefront" size={38} color="#fff" />
+              </View>
+            )}
           </View>
           <Text style={styles.storeName}>{store.nameAr}</Text>
           <View style={[styles.statusPill, { backgroundColor: store.isOpen ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)' }]}>
@@ -298,6 +308,8 @@ const styles = StyleSheet.create({
   },
   productCardDisabled: { opacity: 0.6 },
   productBody: { flexDirection: 'row', gap: 12, marginBottom: 12 },
+  storeImgWrap: { width: 90, height: 90, borderRadius: 22, overflow: 'hidden', borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.4)' },
+  storeImgBanner: { width: '100%', height: '100%' },
   productImgWrap: {
     width: 72, height: 72, borderRadius: 14,
     backgroundColor: Colors.teal + '12', alignItems: 'center', justifyContent: 'center',

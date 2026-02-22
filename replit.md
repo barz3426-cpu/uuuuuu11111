@@ -34,10 +34,12 @@ app/
     index.tsx              # System dashboard & KPIs
     users.tsx              # User management
     categories.tsx         # Category management
-  store/[id].tsx           # Store detail & product listing
+  store/[id].tsx           # Store detail & product listing (with images)
+  category/[id].tsx        # Category page filtered by type (with images)
 
 context/AppContext.tsx      # Global state: roles, cart, orders, stores, products
 constants/colors.ts         # Color system (teal/navy theme)
+assets/images/             # AI-generated store & product images (18 PNG files)
 ```
 
 ## Color Palette
@@ -56,11 +58,15 @@ constants/colors.ts         # Color system (teal/navy theme)
 - **Full RTL Arabic UI** throughout
 - **Order Lifecycle**: pending → accepted → preparing → out_for_delivery → delivered
 - **Cart System**: Add/remove items, adjust quantities, place orders
+- **Location Picker**: GPS auto-detect via expo-location with reverse geocoding
+- **Payment Methods**: Cash, Bank Card, STC Pay selection in cart
+- **AI Images**: 18 AI-generated images for 8 store categories + 10 product types
 - **Store Management**: Accept/reject orders, manage products, view stats
 - **Driver App**: Pick up & deliver orders, track earnings
 - **Admin Panel**: KPIs, user management, category control
-- **Animations**: Reanimated 2 on role selection screen
+- **Animations**: Reanimated 2 spring animations on interactions
 - **Liquid Glass**: NativeTabs with liquid glass on iOS 26+
+- **Demo Data**: 20 stores across 8 categories, 45+ products with Arabic content
 
 ## Workflows
 - `Start Backend`: `npm run server:dev` (port 5000)

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, Pressable,
-  Platform, TextInput,
+  Platform, TextInput, Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,17 +24,21 @@ const CATEGORIES: Record<string, {
   engineering: { label: 'هندسة وأعمال', icon: 'hammer', color: '#64748B', bg: '#F1F5F9', gradient: ['#64748B', '#334155'] },
 };
 
-function StoreCard({ store, onPress }: { store: any; onPress: () => void }) {
+function StoreCard({ store, catColor, onPress }: { store: any; catColor: string; onPress: () => void }) {
   const isOpen = store.isOpen;
   return (
     <Pressable
-      style={({ pressed }) => [styles.storeCard, { opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+      style={({ pressed }) => [styles.storeCard, { opacity: pressed ? 0.92 : 1 }]}
       onPress={onPress}
     >
       <View style={styles.storeImgWrap}>
-        <View style={styles.storeImgPlaceholder}>
-          <Ionicons name="storefront" size={40} color={Colors.teal} />
-        </View>
+        {store.image ? (
+          <Image source={store.image} resizeMode="cover" style={styles.storeImg} />
+        ) : (
+          <View style={[styles.storeImgPlaceholder, { backgroundColor: catColor + '15' }]}>
+            <Ionicons name="storefront" size={40} color={catColor} />
+          </View>
+        )}
         <View style={[styles.statusPill, { backgroundColor: isOpen ? '#DCFCE7' : '#FEE2E2' }]}>
           <View style={[styles.statusDot, { backgroundColor: isOpen ? Colors.success : Colors.error }]} />
           <Text style={[styles.statusText, { color: isOpen ? '#15803D' : '#DC2626' }]}>
@@ -47,17 +51,19 @@ function StoreCard({ store, onPress }: { store: any; onPress: () => void }) {
         <Text style={styles.storeName}>{store.nameAr}</Text>
 
         <View style={styles.storeStats}>
-          <View style={styles.statChip}>
+          <View style={[styles.statChip, { backgroundColor: Colors.warning + '15' }]}>
             <Ionicons name="star" size={12} color={Colors.warning} />
-            <Text style={styles.statText}>{store.rating}</Text>
+            <Text style={[styles.statText, { color: '#92400E' }]}>{store.rating}</Text>
           </View>
           <View style={styles.statChip}>
             <Ionicons name="time-outline" size={12} color={Colors.text3} />
             <Text style={styles.statText}>{store.deliveryTime} د</Text>
           </View>
-          <View style={styles.statChip}>
-            <Ionicons name="bicycle-outline" size={12} color={Colors.text3} />
-            <Text style={styles.statText}>{store.deliveryFee === 0 ? 'مجاني' : `${store.deliveryFee} ر.س`}</Text>
+          <View style={[styles.statChip, { backgroundColor: store.deliveryFee === 0 ? Colors.success + '12' : Colors.surface2 }]}>
+            <Ionicons name="bicycle-outline" size={12} color={store.deliveryFee === 0 ? Colors.success : Colors.text3} />
+            <Text style={[styles.statText, store.deliveryFee === 0 && { color: Colors.success }]}>
+              {store.deliveryFee === 0 ? 'مجاني' : `${store.deliveryFee} ر.س`}
+            </Text>
           </View>
         </View>
 
@@ -67,8 +73,8 @@ function StoreCard({ store, onPress }: { store: any; onPress: () => void }) {
         </View>
       </View>
 
-      <View style={styles.arrowWrap}>
-        <Ionicons name="chevron-back" size={18} color={Colors.teal} />
+      <View style={[styles.arrowWrap, { backgroundColor: catColor + '12' }]}>
+        <Ionicons name="chevron-back" size={18} color={catColor} />
       </View>
     </Pressable>
   );
@@ -117,6 +123,7 @@ export default function CategoryScreen() {
             placeholderTextColor={Colors.text3}
             value={search}
             onChangeText={setSearch}
+            textAlign="right"
           />
           {!!search && (
             <Pressable onPress={() => setSearch('')}>
@@ -132,6 +139,7 @@ export default function CategoryScreen() {
         renderItem={({ item }) => (
           <StoreCard
             store={item}
+            catColor={cat.color}
             onPress={() => router.push({ pathname: '/store/[id]', params: { id: item.id } })}
           />
         )}
@@ -174,28 +182,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11,
   },
-  searchInput: { flex: 1, fontSize: 14, fontFamily: 'Cairo_400Regular', color: Colors.text, textAlign: 'right' },
-  list: { padding: 16, gap: 14, paddingBottom: 40 },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: 'Cairo_400Regular', color: Colors.text },
+  list: { padding: 16, gap: 14, paddingBottom: 50 },
   storeCard: {
     backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden',
     flexDirection: 'row', alignItems: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 4,
   },
-  storeImgWrap: { width: 88, position: 'relative' },
-  storeImgPlaceholder: {
-    width: 88, height: 88, backgroundColor: Colors.teal + '12',
-    alignItems: 'center', justifyContent: 'center',
-  },
+  storeImgWrap: { width: 96, position: 'relative' },
+  storeImg: { width: 96, height: 96 },
+  storeImgPlaceholder: { width: 96, height: 96, alignItems: 'center', justifyContent: 'center' },
   statusPill: {
-    position: 'absolute', bottom: 6, left: 6, right: 6,
+    position: 'absolute', bottom: 5, left: 5, right: 5,
     flexDirection: 'row', alignItems: 'center', gap: 3,
-    borderRadius: 6, paddingHorizontal: 5, paddingVertical: 3,
+    borderRadius: 6, paddingHorizontal: 5, paddingVertical: 3, justifyContent: 'center',
   },
   statusDot: { width: 5, height: 5, borderRadius: 3 },
   statusText: { fontSize: 10, fontFamily: 'Cairo_700Bold' },
   storeContent: { flex: 1, padding: 12, gap: 5 },
   storeName: { fontSize: 15, fontFamily: 'Cairo_700Bold', color: Colors.text, textAlign: 'right' },
-  storeStats: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' },
+  storeStats: { flexDirection: 'row', gap: 5, flexWrap: 'wrap', justifyContent: 'flex-end' },
   statChip: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
     backgroundColor: Colors.surface2, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3,
@@ -203,7 +209,7 @@ const styles = StyleSheet.create({
   statText: { fontSize: 11, fontFamily: 'Cairo_600SemiBold', color: Colors.text2 },
   addressRow: { flexDirection: 'row', alignItems: 'center', gap: 3, justifyContent: 'flex-end' },
   storeAddress: { fontSize: 11, fontFamily: 'Cairo_400Regular', color: Colors.text3, flex: 1, textAlign: 'right' },
-  arrowWrap: { paddingRight: 12 },
+  arrowWrap: { width: 34, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
   empty: { alignItems: 'center', paddingVertical: 60, gap: 14 },
   emptyIcon: { width: 80, height: 80, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   emptyTitle: { fontSize: 20, fontFamily: 'Cairo_700Bold', color: Colors.text },

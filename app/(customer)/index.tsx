@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable,
-  TextInput, Platform, FlatList, Dimensions,
+  TextInput, Platform, FlatList, Dimensions, Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -85,12 +85,12 @@ function TopStoreCard({ store }: { store: any }) {
       onPress={() => router.push({ pathname: '/store/[id]', params: { id: store.id } })}
     >
       <View style={styles.topStoreImg}>
-        <Ionicons name="storefront" size={28} color={Colors.teal} />
-        {store.isOpen && (
-          <View style={styles.topStoreOpen}>
-            <View style={styles.openDot} />
-          </View>
+        {store.image ? (
+          <Image source={store.image} resizeMode="cover" style={styles.topStoreImgPhoto} />
+        ) : (
+          <Ionicons name="storefront" size={28} color={Colors.teal} />
         )}
+        <View style={[styles.topStoreOpen, { backgroundColor: store.isOpen ? Colors.success : Colors.error }]} />
       </View>
       <View style={styles.topStoreInfo}>
         <Text style={styles.topStoreName} numberOfLines={1}>{store.nameAr}</Text>
@@ -249,7 +249,11 @@ export default function CustomerHome() {
             >
               <View style={styles.storeLeft}>
                 <View style={styles.storeIconWrap}>
-                  <Ionicons name="storefront" size={26} color={Colors.teal} />
+                  {store.image ? (
+                    <Image source={store.image} resizeMode="cover" style={styles.storeCardImg} />
+                  ) : (
+                    <Ionicons name="storefront" size={26} color={Colors.teal} />
+                  )}
                   <View style={[styles.storeDot, { backgroundColor: store.isOpen ? Colors.success : Colors.error }]} />
                 </View>
               </View>
@@ -371,11 +375,12 @@ const styles = StyleSheet.create({
   },
   topStoreImg: {
     height: 70, backgroundColor: Colors.teal + '12',
-    alignItems: 'center', justifyContent: 'center', position: 'relative',
+    alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden',
   },
+  topStoreImgPhoto: { width: '100%', height: '100%' },
   topStoreOpen: {
     position: 'absolute', top: 6, right: 6,
-    width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.success,
+    width: 10, height: 10, borderRadius: 5,
     borderWidth: 2, borderColor: '#fff',
   },
   openDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.success },
@@ -394,8 +399,9 @@ const styles = StyleSheet.create({
   storeLeft: {},
   storeIconWrap: {
     width: 52, height: 52, borderRadius: 15, backgroundColor: Colors.teal + '12',
-    alignItems: 'center', justifyContent: 'center', position: 'relative',
+    alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden',
   },
+  storeCardImg: { width: '100%', height: '100%', borderRadius: 15 },
   storeDot: {
     position: 'absolute', bottom: 2, right: 2, width: 10, height: 10,
     borderRadius: 5, borderWidth: 2, borderColor: '#fff',
