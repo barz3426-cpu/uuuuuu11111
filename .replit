@@ -1,5 +1,5 @@
 entrypoint = "README.md"
-modules = ["nodejs-22", "postgresql-16"]
+modules = ["nodejs-22"]
 
 [nix]
 channel = "stable-24_05"
@@ -16,10 +16,6 @@ externalPort = 5000
 [[ports]]
 localPort = 8081
 externalPort = 80
-
-[[ports]]
-localPort = 8082
-externalPort = 3001
 
 [env]
 PORT = "5000"
@@ -72,20 +68,3 @@ task = "shell.exec"
 args = "npm run expo:dev"
 waitForPort = 8081
 ensurePreviewReachable = "/status"
-
-[[workflows.workflow]]
-name = "BARZ"
-mode = "sequential"
-author = 55097765
-
-[[workflows.workflow.tasks]]
-task = "packager.installForLanguage"
-args = "nodejs"
-
-[[workflows.workflow]]
-name = "rhd"
-mode = "sequential"
-author = 55097765
-
-[[workflows.workflow.tasks]]
-task = "packager.installForAll"

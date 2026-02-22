@@ -29,7 +29,7 @@ const CATEGORIES = [
 
 const PROMOS = [
   { id: '1', title: 'خصم 30% على المطاعم', sub: 'كود: FOOD30', color: ['#EF4444', '#B91C1C'] as const, icon: 'restaurant' },
-  { id: '2', title: 'توصيل مجاني هذا الأسبوع', sub: 'لأول طلبين', color: ['#0EA5E9', '#007A70'] as const, icon: 'bicycle' },
+  { id: '2', title: 'توصيل مجاني هذا الأسبوع', sub: 'لأول طلبين', color: ['#00B4A6', '#007A70'] as const, icon: 'bicycle' },
   { id: '3', title: 'عروض الصيانة المنزلية', sub: 'توفير حتى 50%', color: ['#3B82F6', '#1D4ED8'] as const, icon: 'construct' },
 ];
 
@@ -120,10 +120,10 @@ export default function CustomerHome() {
   return (
     <View style={styles.container}>
       {/* Sticky Header */}
-      <LinearGradient colors={['#0C4A6E', '#0369A1', '#0284C7']} style={[styles.headerGrad, { paddingTop: topPad + 8 }]}>
+      <LinearGradient colors={['#0B1929', '#0F2340', '#132A4A']} style={[styles.headerGrad, { paddingTop: topPad + 8 }]}>
         <View style={styles.headerTop}>
           <Pressable onPress={() => router.push('/(customer)/profile')} style={styles.avatarBtn}>
-            <LinearGradient colors={['#0EA5E9', '#007A70']} style={styles.avatar}>
+            <LinearGradient colors={['#00B4A6', '#007A70']} style={styles.avatar}>
               <Ionicons name="person" size={16} color="#fff" />
             </LinearGradient>
           </Pressable>
@@ -278,7 +278,7 @@ export default function CustomerHome() {
                   </View>
                   <Text style={styles.dot}>·</Text>
                   <Text style={styles.storeMetaText}>
-                    {store.deliveryFee === 0 ? 'توصيل مجاني' : `توصيل ${store.deliveryFee} د.ع`}
+                    {store.deliveryFee === 0 ? 'توصيل مجاني' : `توصيل ${store.deliveryFee} ر.س`}
                   </Text>
                 </View>
                 <Text style={styles.storeAddr} numberOfLines={1}>{store.address}</Text>

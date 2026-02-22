@@ -16,7 +16,6 @@ const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; bg: str
   out_for_delivery: { label: 'في الطريق', color: '#06B6D4', bg: '#CFFAFE' },
   delivered: { label: 'تم التوصيل', color: '#22C55E', bg: '#DCFCE7' },
   rejected: { label: 'مرفوض', color: '#EF4444', bg: '#FEE2E2' },
-  cancelled: { label: 'ملغي', color: '#6B7280', bg: '#F3F4F6' },
 };
 
 function OrderCard({ order, onAccept, onReject, onPrepare }: {
@@ -44,7 +43,7 @@ function OrderCard({ order, onAccept, onReject, onPrepare }: {
           <View key={i} style={styles.itemRow}>
             <Text style={styles.itemQty}>×{item.quantity}</Text>
             <Text style={styles.itemName}>{item.product.nameAr}</Text>
-            <Text style={styles.itemPrice}>{item.product.price * item.quantity} د.ع</Text>
+            <Text style={styles.itemPrice}>{item.product.price * item.quantity} ر.س</Text>
           </View>
         ))}
       </View>
@@ -54,7 +53,7 @@ function OrderCard({ order, onAccept, onReject, onPrepare }: {
           <Ionicons name="location-outline" size={14} color={Colors.text3} />
           <Text style={styles.address} numberOfLines={1}>{order.address}</Text>
         </View>
-        <Text style={styles.total}>{order.total} د.ع</Text>
+        <Text style={styles.total}>{order.total} ر.س</Text>
       </View>
 
       {order.status === 'pending' && (

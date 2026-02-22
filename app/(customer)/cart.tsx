@@ -73,7 +73,7 @@ export default function CartScreen() {
   if (cart.length === 0) {
     return (
       <View style={styles.container}>
-        <LinearGradient colors={['#0C4A6E', '#0369A1']} style={[styles.headerEmpty, { paddingTop: topPad + 10 }]}>
+        <LinearGradient colors={['#0B1929', '#0F2340']} style={[styles.headerEmpty, { paddingTop: topPad + 10 }]}>
           <Pressable style={styles.backBtn} onPress={() => router.back()}>
             <Ionicons name="arrow-forward" size={22} color="#fff" />
           </Pressable>
@@ -87,7 +87,7 @@ export default function CartScreen() {
           <Text style={styles.emptyTitle}>سلتك فارغة</Text>
           <Text style={styles.emptyText}>أضف منتجات من المتاجر لتتمكن من الطلب</Text>
           <Pressable style={styles.browseBtn} onPress={() => router.push('/(customer)')}>
-            <LinearGradient colors={['#0EA5E9', '#007A70']} style={styles.browseBtnGrad}>
+            <LinearGradient colors={['#00B4A6', '#007A70']} style={styles.browseBtnGrad}>
               <Ionicons name="storefront-outline" size={18} color="#fff" />
               <Text style={styles.browseBtnText}>تصفح المتاجر</Text>
             </LinearGradient>
@@ -100,7 +100,7 @@ export default function CartScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <LinearGradient colors={['#0C4A6E', '#0369A1']} style={[styles.header, { paddingTop: topPad + 10 }]}>
+      <LinearGradient colors={['#0B1929', '#0F2340']} style={[styles.header, { paddingTop: topPad + 10 }]}>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="arrow-forward" size={22} color="#fff" />
         </Pressable>
@@ -132,7 +132,7 @@ export default function CartScreen() {
               )}
               <View style={styles.cartItemInfo}>
                 <Text style={styles.productName}>{item.product.nameAr}</Text>
-                <Text style={styles.productPrice}>{item.product.price} د.ع</Text>
+                <Text style={styles.productPrice}>{item.product.price} ر.س</Text>
               </View>
               <View style={styles.itemActions}>
                 <View style={styles.qtyRow}>
@@ -150,7 +150,7 @@ export default function CartScreen() {
                     <Ionicons name={item.quantity === 1 ? 'trash-outline' : 'remove'} size={14} color={item.quantity === 1 ? Colors.error : Colors.teal} />
                   </Pressable>
                 </View>
-                <Text style={styles.itemTotal}>{item.product.price * item.quantity} د.ع</Text>
+                <Text style={styles.itemTotal}>{item.product.price * item.quantity} ر.س</Text>
               </View>
             </View>
           ))}
@@ -165,7 +165,7 @@ export default function CartScreen() {
 
           {/* Map picker button */}
           <Pressable style={styles.mapPickerBtn} onPress={handleOpenMap}>
-            <LinearGradient colors={pickedLocation ? ['#0EA5E9', '#007A70'] : ['#1E3A5F', '#0369A1']} style={styles.mapPickerGrad}>
+            <LinearGradient colors={pickedLocation ? ['#00B4A6', '#007A70'] : ['#1E3A5F', '#0F2340']} style={styles.mapPickerGrad}>
               <View style={styles.mapPickerLeft}>
                 <View style={styles.mapPickerIconWrap}>
                   <Ionicons name="map" size={22} color="#fff" />
@@ -255,12 +255,12 @@ export default function CartScreen() {
         <View style={styles.summaryCard}>
           <Text style={styles.summaryTitle}>ملخص الطلب</Text>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryVal}>{cartTotal} د.ع</Text>
+            <Text style={styles.summaryVal}>{cartTotal} ر.س</Text>
             <Text style={styles.summaryLbl}>المجموع الفرعي</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text style={[styles.summaryVal, deliveryFee === 0 && { color: Colors.success }]}>
-              {deliveryFee === 0 ? 'مجاني' : `${deliveryFee} د.ع`}
+              {deliveryFee === 0 ? 'مجاني' : `${deliveryFee} ر.س`}
             </Text>
             <Text style={styles.summaryLbl}>رسوم التوصيل</Text>
           </View>
@@ -272,7 +272,7 @@ export default function CartScreen() {
           )}
           <View style={styles.divider} />
           <View style={styles.totalRow}>
-            <Text style={styles.grandTotal}>{grandTotal} د.ع</Text>
+            <Text style={styles.grandTotal}>{grandTotal} ر.س</Text>
             <Text style={styles.totalLabel}>الإجمالي</Text>
           </View>
         </View>
@@ -288,7 +288,7 @@ export default function CartScreen() {
           disabled={placing || !address.trim()}
         >
           <LinearGradient
-            colors={address.trim() ? ['#0EA5E9', '#007A70'] : ['#94A3B8', '#64748B']}
+            colors={address.trim() ? ['#00B4A6', '#007A70'] : ['#94A3B8', '#64748B']}
             style={styles.checkoutGrad}
           >
             {placing ? (
@@ -297,7 +297,7 @@ export default function CartScreen() {
               <Ionicons name="checkmark-circle" size={20} color="#fff" />
             )}
             <Text style={styles.checkoutText}>
-              {placing ? 'جاري إرسال الطلب...' : `تأكيد الطلب • ${grandTotal} د.ع`}
+              {placing ? 'جاري إرسال الطلب...' : `تأكيد الطلب • ${grandTotal} ر.س`}
             </Text>
           </LinearGradient>
         </Pressable>

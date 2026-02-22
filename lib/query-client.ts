@@ -1,28 +1,20 @@
 import { fetch } from "expo/fetch";
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-let _authToken: string | null = null;
-
-export function setAuthToken(token: string | null) {
-  _authToken = token;
-}
-
-export function getAuthToken(): string | null {
-  return _authToken;
-}
-
+/**
+ * Gets the base URL for the Express API server (e.g., "http://localhost:3000")
+ * @returns {string} The API base URL
+ */
 export function getApiUrl(): string {
-  const host = process.env.EXPO_PUBLIC_DOMAIN;
-  if (!host) throw new Error("EXPO_PUBLIC_DOMAIN is not set");
-  return `https://${host}`;
-}
+  let host = process.env.EXPO_PUBLIC_DOMAIN;
 
-function getAuthHeaders(extra?: Record<string, string>): Record<string, string> {
-  const headers: Record<string, string> = { ...extra };
-  if (_authToken) {
-    headers["Authorization"] = `Bearer ${_authToken}`;
+  if (!host) {
+    throw new Error("EXPO_PUBLIC_DOMAIN is not set");
   }
-  return headers;
+
+  let url = new URL(`https://${host}`);
+
+  return url.href;
 }
 
 async function throwIfResNotOk(res: Response) {
@@ -35,15 +27,14 @@ async function throwIfResNotOk(res: Response) {
 export async function apiRequest(
   method: string,
   route: string,
-  data?: unknown,
+  data?: unknown | undefined,
 ): Promise<Response> {
   const baseUrl = getApiUrl();
   const url = new URL(route, baseUrl);
-  const headers = getAuthHeaders(data ? { "Content-Type": "application/json" } : {});
 
   const res = await fetch(url.toString(), {
     method,
-    headers,
+    headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -53,19 +44,15 @@ export async function apiRequest(
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
-
 export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
     const baseUrl = getApiUrl();
-    const path = queryKey[0] as string;
-    const url = new URL(path, baseUrl);
-    const headers = getAuthHeaders();
+    const url = new URL(queryKey.join("/") as string, baseUrl);
 
     const res = await fetch(url.toString(), {
-      headers,
       credentials: "include",
     });
 
@@ -80,10 +67,10 @@ export const getQueryFn: <T>(options: {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      queryFn: getQueryFn({ on401: "returnNull" }),
+      queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: 30_000,
+      staleTime: Infinity,
       retry: false,
     },
     mutations: {

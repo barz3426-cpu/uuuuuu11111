@@ -23,7 +23,7 @@ function ProductItem({ product, onToggle }: { product: Product; onToggle: () => 
       <View style={styles.productInfo}>
         <Text style={styles.productName}>{product.nameAr}</Text>
         <Text style={styles.productDesc} numberOfLines={1}>{product.description}</Text>
-        <Text style={styles.productPrice}>{product.price} د.ع</Text>
+        <Text style={styles.productPrice}>{product.price} ر.س</Text>
       </View>
       <Pressable
         style={[styles.toggleBtn, { backgroundColor: product.available ? Colors.success + '20' : Colors.error + '15' }]}
@@ -122,7 +122,7 @@ export default function ProductsScreen() {
                 onChangeText={setNewName}
                 textAlign="right"
               />
-              <Text style={styles.inputLabel}>السعر (د.ع)</Text>
+              <Text style={styles.inputLabel}>السعر (ر.س)</Text>
               <TextInput
                 style={styles.input}
                 placeholder="0"
@@ -159,7 +159,7 @@ export default function ProductsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surface2 },
-  header: { backgroundColor: '#0C4A6E', paddingHorizontal: 20, paddingBottom: 20 },
+  header: { backgroundColor: '#0B1929', paddingHorizontal: 20, paddingBottom: 20 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   title: { fontSize: 22, fontFamily: 'Cairo_700Bold', color: '#fff' },
   subtitle: { fontSize: 13, fontFamily: 'Cairo_400Regular', color: 'rgba(255,255,255,0.5)', textAlign: 'right' },

@@ -5,7 +5,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
-import { useRouter } from 'expo-router';
 import { useApp, Order, OrderStatus } from '@/context/AppContext';
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; bg: string; icon: string }> = {
@@ -15,11 +14,9 @@ const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; bg: str
   out_for_delivery: { label: 'في الطريق', color: '#06B6D4', bg: '#CFFAFE', icon: 'bicycle' },
   delivered: { label: 'تم التوصيل', color: '#22C55E', bg: '#DCFCE7', icon: 'checkmark-done-circle' },
   rejected: { label: 'مرفوض', color: '#EF4444', bg: '#FEE2E2', icon: 'close-circle' },
-  cancelled: { label: 'ملغي', color: '#EF4444', bg: '#FEE2E2', icon: 'close-circle' },
 };
 
 function OrderCard({ order }: { order: Order }) {
-  const router = useRouter();
   const cfg = STATUS_CONFIG[order.status];
   const date = new Date(order.createdAt);
   const dateStr = date.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -49,17 +46,14 @@ function OrderCard({ order }: { order: Order }) {
 
       <View style={styles.cardFooter}>
         <Text style={styles.totalLabel}>الإجمالي</Text>
-        <Text style={styles.totalAmount}>{order.total} د.ع</Text>
+        <Text style={styles.totalAmount}>{order.total} ر.س</Text>
       </View>
 
       {order.status === 'out_for_delivery' && (
-        <Pressable 
-          style={styles.trackBar}
-          onPress={() => router.push({ pathname: '/(customer)/track', params: { orderId: order.id } })}
-        >
+        <View style={styles.trackBar}>
           <Ionicons name="navigate" size={14} color={Colors.teal} />
           <Text style={styles.trackText}>تتبع الطلب في الوقت الفعلي</Text>
-        </Pressable>
+        </View>
       )}
     </View>
   );
@@ -99,7 +93,7 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surface2 },
   header: {
-    backgroundColor: '#0C4A6E', paddingHorizontal: 20, paddingBottom: 20,
+    backgroundColor: '#0B1929', paddingHorizontal: 20, paddingBottom: 20,
   },
   title: { fontSize: 24, fontFamily: 'Cairo_700Bold', color: '#fff' },
   subtitle: { fontSize: 13, fontFamily: 'Cairo_400Regular', color: 'rgba(255,255,255,0.5)', marginTop: 2 },

@@ -21,10 +21,6 @@ function NativeTabLayout() {
         <Icon sf={{ default: "chart.bar", selected: "chart.bar.fill" }} />
         <Label>الإحصاءات</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
-        <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>الملف الشخصي</Label>
-      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -57,7 +53,6 @@ function ClassicTabLayout() {
       <Tabs.Screen name="index" options={{ tabBarLabel: "الطلبات", tabBarIcon: ({ color, size }) => <Ionicons name="clipboard" size={size} color={color} /> }} />
       <Tabs.Screen name="products" options={{ tabBarLabel: "المنتجات", tabBarIcon: ({ color, size }) => <Ionicons name="grid" size={size} color={color} /> }} />
       <Tabs.Screen name="stats" options={{ tabBarLabel: "الإحصاءات", tabBarIcon: ({ color, size }) => <Ionicons name="bar-chart" size={size} color={color} /> }} />
-      <Tabs.Screen name="profile" options={{ tabBarLabel: "الملف الشخصي", tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} /> }} />
     </Tabs>
   );
 }

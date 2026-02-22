@@ -62,7 +62,7 @@ function StoreCard({ store, catColor, onPress }: { store: any; catColor: string;
           <View style={[styles.statChip, { backgroundColor: store.deliveryFee === 0 ? Colors.success + '12' : Colors.surface2 }]}>
             <Ionicons name="bicycle-outline" size={12} color={store.deliveryFee === 0 ? Colors.success : Colors.text3} />
             <Text style={[styles.statText, store.deliveryFee === 0 && { color: Colors.success }]}>
-              {store.deliveryFee === 0 ? 'مجاني' : `${store.deliveryFee} د.ع`}
+              {store.deliveryFee === 0 ? 'مجاني' : `${store.deliveryFee} ر.س`}
             </Text>
           </View>
         </View>

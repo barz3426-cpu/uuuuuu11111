@@ -5,6 +5,7 @@ import { BlurView } from "expo-blur";
 import { Platform, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/colors";
+import { useApp } from "@/context/AppContext";
 
 function NativeTabLayout() {
   return (
@@ -14,12 +15,8 @@ function NativeTabLayout() {
         <Label>الرئيسية</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="orders">
-        <Icon sf={{ default: "list.bullet", selected: "list.bullet" }} />
+        <Icon sf={{ default: "list.bullet", selected: "list.bullet.fill" }} />
         <Label>طلباتي</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="map">
-        <Icon sf={{ default: "map", selected: "map.fill" }} />
-        <Label>الخريطة</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="cart">
         <Icon sf={{ default: "cart", selected: "cart.fill" }} />
@@ -27,7 +24,7 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
         <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>الملف الشخصي</Label>
+        <Label>حسابي</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -74,13 +71,6 @@ function ClassicTabLayout() {
         }}
       />
       <Tabs.Screen
-        name="map"
-        options={{
-          tabBarLabel: "الخريطة",
-          tabBarIcon: ({ color, size }) => <Ionicons name="map" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
         name="cart"
         options={{
           tabBarLabel: "السلة",
@@ -90,13 +80,9 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          tabBarLabel: "الملف الشخصي",
+          tabBarLabel: "حسابي",
           tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} />,
         }}
-      />
-      <Tabs.Screen
-        name="track"
-        options={{ href: null }}
       />
     </Tabs>
   );

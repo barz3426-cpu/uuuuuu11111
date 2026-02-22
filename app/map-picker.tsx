@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, Pressable, Platform,
   ActivityIndicator,
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import MapWebView from '@/components/MapWebView';
+import WebView from 'react-native-webview';
 import { Colors } from '@/constants/colors';
 import { useApp } from '@/context/AppContext';
 
@@ -38,7 +38,7 @@ function buildMapHTML(token: string): string {
     }
     .spinner {
       width: 48px; height: 48px; border: 4px solid #e2e8f0;
-      border-top-color: #0EA5E9; border-radius: 50%;
+      border-top-color: #00B4A6; border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -52,7 +52,7 @@ function buildMapHTML(token: string): string {
     }
     .pin-icon {
       width: 44px; height: 44px;
-      background: #0EA5E9; border-radius: 50% 50% 50% 0;
+      background: #00B4A6; border-radius: 50% 50% 50% 0;
       transform: rotate(-45deg);
       border: 3px solid white;
       box-shadow: 0 4px 16px rgba(0,0,0,0.35);
@@ -71,11 +71,11 @@ function buildMapHTML(token: string): string {
       z-index: 20;
     }
     .confirm-btn {
-      background: #0EA5E9; color: white; border: none;
+      background: #00B4A6; color: white; border: none;
       border-radius: 16px; width: 100%; padding: 16px;
       font-size: 17px; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 4px 20px rgba(14,165,233,0.5);
+      box-shadow: 0 4px 20px rgba(0,180,166,0.5);
     }
     .confirm-btn:active { opacity: 0.85; }
 
@@ -88,6 +88,14 @@ function buildMapHTML(token: string): string {
     .addr-text { flex: 1; text-align: right; line-height: 1.4; }
     .addr-loading { color: #999; font-weight: 400; font-style: italic; }
 
+    .locate-btn {
+      position: absolute; bottom: 150px; right: 14px;
+      width: 48px; height: 48px; background: white; border-radius: 14px;
+      border: none; box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+      font-size: 22px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; z-index: 20;
+    }
+    .locate-btn:active { opacity: 0.7; }
     .mapboxgl-ctrl-group { display: none !important; }
   </style>
 </head>
@@ -103,6 +111,8 @@ function buildMapHTML(token: string): string {
     <div class="pin-icon"><div class="pin-inner"></div></div>
     <div class="pin-shadow"></div>
   </div>
+
+  <button class="locate-btn" onclick="geolocate()">📍</button>
 
   <div class="confirm-bar">
     <div class="address-bubble">
@@ -194,6 +204,13 @@ function buildMapHTML(token: string): string {
       });
     }
 
+    function geolocate() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 15, speed: 1.5 });
+      }, function() {});
+    }
+
     function confirmLocation() {
       var c = map.getCenter();
       postMsg({
@@ -212,6 +229,7 @@ export default function MapPickerScreen() {
   const insets = useSafeAreaInsets();
   const { setPickedLocation } = useApp();
   const [loading, setLoading] = useState(true);
+  const webRef = useRef<any>(null);
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
   // Fallback: dismiss our RN loading overlay after 10s
@@ -253,7 +271,7 @@ export default function MapPickerScreen() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={['#0C4A6E', '#0369A1']} style={[styles.header, { paddingTop: topPad + 10 }]}>
+      <LinearGradient colors={['#0B1929', '#0F2340']} style={[styles.header, { paddingTop: topPad + 10 }]}>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="arrow-forward" size={22} color="#fff" />
         </Pressable>
@@ -267,11 +285,26 @@ export default function MapPickerScreen() {
       </View>
 
       <View style={styles.mapWrap}>
-        <MapWebView
-          html={buildMapHTML(MAPBOX_TOKEN)}
+        <WebView
+          ref={webRef}
+          source={{ html: buildMapHTML(MAPBOX_TOKEN) }}
           style={styles.webview}
           onMessage={handleMessage}
+          onLoadEnd={() => {
+            // Give JS a few seconds to fire MAP_READY; if not, clear after 12s total
+            setTimeout(() => setLoading(false), 12000);
+          }}
           onError={() => setLoading(false)}
+          onHttpError={() => setLoading(false)}
+          javaScriptEnabled
+          domStorageEnabled
+          geolocationEnabled
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
+          originWhitelist={['*']}
+          mixedContentMode="always"
+          allowsBackForwardNavigationGestures={false}
+          cacheEnabled={false}
         />
         {loading && (
           <View style={styles.loadingOverlay}>
@@ -285,7 +318,7 @@ export default function MapPickerScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0C4A6E' },
+  container: { flex: 1, backgroundColor: '#0B1929' },
   header: {
     paddingHorizontal: 20, paddingBottom: 14,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
