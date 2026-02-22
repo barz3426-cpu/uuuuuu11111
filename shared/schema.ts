@@ -27,6 +27,8 @@ export const stores = pgTable("stores", {
   nameEn: text("name_en"),
   category: text("category").notNull(),
   address: text("address"),
+  lat: decimal("lat", { precision: 12, scale: 8 }),
+  lng: decimal("lng", { precision: 12, scale: 8 }),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("4.5"),
   deliveryTime: text("delivery_time").default("30-45"),
   deliveryFee: decimal("delivery_fee", { precision: 10, scale: 2 }).default("5"),

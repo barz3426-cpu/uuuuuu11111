@@ -5,7 +5,6 @@ import { BlurView } from "expo-blur";
 import { Platform, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/colors";
-import { useApp } from "@/context/AppContext";
 
 function NativeTabLayout() {
   return (
@@ -17,6 +16,10 @@ function NativeTabLayout() {
       <NativeTabs.Trigger name="orders">
         <Icon sf={{ default: "list.bullet", selected: "list.bullet" }} />
         <Label>طلباتي</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="map">
+        <Icon sf={{ default: "map", selected: "map.fill" }} />
+        <Label>الخريطة</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="cart">
         <Icon sf={{ default: "cart", selected: "cart.fill" }} />
@@ -68,6 +71,13 @@ function ClassicTabLayout() {
         options={{
           tabBarLabel: "طلباتي",
           tabBarIcon: ({ color, size }) => <Ionicons name="list" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="map"
+        options={{
+          tabBarLabel: "الخريطة",
+          tabBarIcon: ({ color, size }) => <Ionicons name="map" size={size} color={color} />,
         }}
       />
       <Tabs.Screen

@@ -179,9 +179,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/stores/:id", authenticateToken, isAdmin, async (req, res) => {
+  app.put("/api/stores/:id", authenticateToken, async (req, res) => {
     try {
-      const store = await storage.updateStore(String(String(req.params.id)), req.body);
+      const user = (req as any).user;
+      const storeId = String(req.params.id);
+      const existing = await storage.getStore(storeId);
+      if (!existing) return res.status(404).json({ message: "Store not found" });
+      const isOwner = existing.ownerId === user.id;
+      if (!isOwner && user.role !== 'admin') {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      const store = await storage.updateStore(storeId, req.body);
       res.json(store);
     } catch (e: any) {
       res.status(400).json({ message: e.message });

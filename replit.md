@@ -19,9 +19,10 @@ app/
   (auth)/                  # Auth screens
     login.tsx              # Email + password login
     register.tsx           # Registration with role picker
-  (customer)/              # Customer tabs (Home, Orders, Cart, Profile)
+  (customer)/              # Customer tabs (Home, Orders, Map, Cart, Profile)
     index.tsx              # Home: categories & store browsing
     orders.tsx             # Order history with "تتبع المندوب" button
+    map.tsx                # Stores map: Mapbox pins with category filter
     cart.tsx               # Cart + Mapbox location picker
     track.tsx              # Real-time driver tracking on Mapbox map
     profile.tsx            # Edit name/phone + last 5 orders + logout
@@ -58,7 +59,7 @@ shared/schema.ts           # Drizzle schema: users, stores, products, orders, dr
 
 ## Database Schema
 - **users**: id, name, email, phone, password (bcrypt), role, status (active/blocked), storeId
-- **stores**: id, nameAr, nameEn, category, address, rating, deliveryTime, deliveryFee, isOpen, ownerId
+- **stores**: id, nameAr, nameEn, category, address, lat, lng, rating, deliveryTime, deliveryFee, isOpen, ownerId
 - **products**: id, nameAr, nameEn, price, description, category, storeId, available
 - **orders**: id, customerId, storeId, storeName, total, status, address, driverId, items (jsonb)
 - **driver_locations**: driverId, lat, lng, updatedAt

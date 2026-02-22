@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Platform, Alert, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,25 +8,38 @@ import { useApp } from '@/context/AppContext';
 import { LinearGradient } from 'expo-linear-gradient';
 import { apiRequest } from '@/lib/query-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 
 export default function StoreProfileScreen() {
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const { currentUser, logout, updateProfile } = useAuth();
-  const { stores } = useApp();
+  const { stores, pickedLocation, setPickedLocation } = useApp();
 
   const store = stores.find(s => s.ownerId === currentUser?.id);
 
   const [name, setName] = useState(currentUser?.name || '');
   const [phone, setPhone] = useState(currentUser?.phone || '');
-  
+
   const [storeName, setStoreName] = useState(store?.nameAr || '');
   const [storeAddress, setStoreAddress] = useState(store?.address || '');
+  const [storeLat, setStoreLat] = useState<number | null>(store?.lat ?? null);
+  const [storeLng, setStoreLng] = useState<number | null>(store?.lng ?? null);
   const [deliveryFee, setDeliveryFee] = useState(store?.deliveryFee.toString() || '0');
   const [deliveryTime, setDeliveryTime] = useState(store?.deliveryTime || '');
   const [isOpen, setIsOpen] = useState(store?.isOpen ?? true);
 
   const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    if (pickedLocation) {
+      setStoreAddress(pickedLocation.address);
+      setStoreLat(pickedLocation.lat);
+      setStoreLng(pickedLocation.lng);
+      setPickedLocation(null);
+      if (!isEditing) setIsEditing(true);
+    }
+  }, [pickedLocation]);
 
   const updateStoreMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -46,9 +59,11 @@ export default function StoreProfileScreen() {
         await updateStoreMutation.mutateAsync({
           name_ar: storeName,
           address: storeAddress,
+          lat: storeLat,
+          lng: storeLng,
           delivery_fee: parseFloat(deliveryFee),
           delivery_time: deliveryTime,
-          is_open: isOpen
+          is_open: isOpen,
         });
       }
       setIsEditing(false);
@@ -58,9 +73,13 @@ export default function StoreProfileScreen() {
     }
   };
 
+  const handlePickOnMap = () => {
+    router.push('/map-picker');
+  };
+
   return (
     <View style={styles.container}>
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
           { paddingBottom: insets.bottom + 100 }
@@ -114,7 +133,7 @@ export default function StoreProfileScreen() {
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>معلومات المتجر</Text>
-          
+
           <View style={styles.inputGroup}>
             <Text style={styles.label}>اسم المتجر</Text>
             <TextInput
@@ -127,13 +146,28 @@ export default function StoreProfileScreen() {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>العنوان</Text>
+            <Text style={styles.label}>موقع المتجر على الخريطة</Text>
+            <TouchableOpacity style={styles.mapPickerBtn} onPress={handlePickOnMap}>
+              <Ionicons name="map" size={20} color={storeLat ? Colors.success : Colors.teal} />
+              <Text style={[styles.mapPickerText, storeLat && styles.mapPickerTextSet]}>
+                {storeLat ? `📍 ${storeAddress || 'تم تحديد الموقع'}` : 'اضغط لتحديد موقع المتجر على الخريطة'}
+              </Text>
+              <Ionicons name="chevron-forward" size={16} color={Colors.text3} />
+            </TouchableOpacity>
+            {storeLat && storeLng && (
+              <Text style={styles.coordsText}>{storeLat.toFixed(5)}, {storeLng.toFixed(5)}</Text>
+            )}
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>العنوان (نصي)</Text>
             <TextInput
               style={[styles.input, !isEditing && styles.inputDisabled]}
               value={storeAddress}
               onChangeText={setStoreAddress}
               editable={isEditing}
               textAlign="right"
+              multiline
             />
           </View>
 
@@ -281,6 +315,34 @@ const styles = StyleSheet.create({
   inputDisabled: {
     backgroundColor: Colors.surface3,
     color: Colors.text3,
+  },
+  mapPickerBtn: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: Colors.surface2,
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: Colors.teal + '50',
+    borderStyle: 'dashed',
+  },
+  mapPickerText: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: 'Cairo_600SemiBold',
+    color: Colors.teal,
+    textAlign: 'right',
+  },
+  mapPickerTextSet: {
+    color: Colors.text,
+  },
+  coordsText: {
+    fontSize: 11,
+    color: Colors.text3,
+    textAlign: 'right',
+    marginTop: 4,
+    fontFamily: 'Cairo_400Regular',
   },
   logoutButton: {
     flexDirection: 'row-reverse',

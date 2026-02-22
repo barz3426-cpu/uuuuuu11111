@@ -33,6 +33,8 @@ export interface Store {
   ownerId?: string;
   isOpen: boolean;
   address: string;
+  lat?: number;
+  lng?: number;
 }
 
 export interface CartItem {
@@ -115,6 +117,8 @@ const PRODUCT_IMG: Record<string, any> = {
 };
 
 function normalizeStore(s: any): Store {
+  const rawLat = s.lat ?? s.latitude;
+  const rawLng = s.lng ?? s.longitude;
   return {
     id: s.id,
     name: s.nameEn || s.name_en || s.name || '',
@@ -127,6 +131,8 @@ function normalizeStore(s: any): Store {
     address: s.address || '',
     ownerId: s.ownerId || s.owner_id,
     image: IMG[`s_${s.category}` as keyof typeof IMG] || IMG.s_restaurants,
+    lat: rawLat != null ? parseFloat(rawLat) : undefined,
+    lng: rawLng != null ? parseFloat(rawLng) : undefined,
   };
 }
 
