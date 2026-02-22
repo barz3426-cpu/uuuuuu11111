@@ -88,14 +88,6 @@ function buildMapHTML(token: string): string {
     .addr-text { flex: 1; text-align: right; line-height: 1.4; }
     .addr-loading { color: #999; font-weight: 400; font-style: italic; }
 
-    .locate-btn {
-      position: absolute; bottom: 150px; right: 14px;
-      width: 48px; height: 48px; background: white; border-radius: 14px;
-      border: none; box-shadow: 0 2px 12px rgba(0,0,0,0.2);
-      font-size: 22px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; z-index: 20;
-    }
-    .locate-btn:active { opacity: 0.7; }
     .mapboxgl-ctrl-group { display: none !important; }
   </style>
 </head>
@@ -111,8 +103,6 @@ function buildMapHTML(token: string): string {
     <div class="pin-icon"><div class="pin-inner"></div></div>
     <div class="pin-shadow"></div>
   </div>
-
-  <button class="locate-btn" onclick="geolocate()">📍</button>
 
   <div class="confirm-bar">
     <div class="address-bubble">
@@ -202,13 +192,6 @@ function buildMapHTML(token: string): string {
         document.getElementById('addr-text').textContent = currentAddress;
         document.getElementById('addr-text').className = 'addr-text';
       });
-    }
-
-    function geolocate() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(function(pos) {
-        map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 15, speed: 1.5 });
-      }, function() {});
     }
 
     function confirmLocation() {
