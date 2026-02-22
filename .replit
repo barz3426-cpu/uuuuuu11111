@@ -72,3 +72,20 @@ task = "shell.exec"
 args = "npm run expo:dev"
 waitForPort = 8081
 ensurePreviewReachable = "/status"
+
+[[workflows.workflow]]
+name = "BARZ"
+mode = "sequential"
+author = 55097765
+
+[[workflows.workflow.tasks]]
+task = "packager.installForLanguage"
+args = "nodejs"
+
+[[workflows.workflow]]
+name = "rhd"
+mode = "sequential"
+author = 55097765
+
+[[workflows.workflow.tasks]]
+task = "packager.installForAll"
