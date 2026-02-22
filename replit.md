@@ -7,7 +7,7 @@ A comprehensive Arabic RTL local services marketplace app with 4 user roles, bui
 - **Frontend**: Expo Router (file-based routing), React Native, Cairo Google Font
 - **Backend**: Express.js on port 5000 with JWT authentication
 - **Database**: PostgreSQL (Drizzle ORM)
-- **Auth**: JWT tokens stored in AsyncStorage
+- **Auth**: JWT tokens stored in AsyncStorage; Replit Auth via browser OAuth flow (`@replit/repl-auth`)
 - **State**: React Context (AuthContext + AppContext) + React Query for server state
 - **Language**: TypeScript throughout
 

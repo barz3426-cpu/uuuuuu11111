@@ -20,10 +20,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
-  const { login } = useAuth();
+  const { login, loginWithReplit } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [replitLoading, setReplitLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleLogin = async () => {
@@ -36,11 +37,24 @@ export default function LoginScreen() {
     setError(null);
     try {
       await login(email, password);
-      // AuthContext useEffect handles redirection
     } catch (err: any) {
       setError(err.message || 'فشل تسجيل الدخول. يرجى التحقق من بياناتك.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReplitLogin = async () => {
+    setReplitLoading(true);
+    setError(null);
+    try {
+      await loginWithReplit();
+    } catch (err: any) {
+      if (err.message !== 'تم إلغاء تسجيل الدخول') {
+        setError(err.message || 'فشل تسجيل الدخول عبر Replit');
+      }
+    } finally {
+      setReplitLoading(false);
     }
   };
 
@@ -110,12 +124,33 @@ export default function LoginScreen() {
           <TouchableOpacity
             style={styles.loginButton}
             onPress={handleLogin}
-            disabled={loading}
+            disabled={loading || replitLoading}
           >
             {loading ? (
               <ActivityIndicator color={Colors.white} />
             ) : (
               <Text style={styles.loginButtonText}>تسجيل الدخول</Text>
+            )}
+          </TouchableOpacity>
+
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>أو</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <TouchableOpacity
+            style={styles.replitButton}
+            onPress={handleReplitLogin}
+            disabled={loading || replitLoading}
+          >
+            {replitLoading ? (
+              <ActivityIndicator color={Colors.white} />
+            ) : (
+              <>
+                <Ionicons name="logo-github" size={20} color={Colors.white} style={{ marginLeft: 8 }} />
+                <Text style={styles.replitButtonText}>تسجيل الدخول عبر Replit</Text>
+              </>
             )}
           </TouchableOpacity>
 
@@ -249,6 +284,37 @@ const styles = StyleSheet.create({
   loginButtonText: {
     fontFamily: 'Cairo_700Bold',
     fontSize: 18,
+    color: Colors.white,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.border,
+  },
+  dividerText: {
+    fontFamily: 'Cairo_400Regular',
+    fontSize: 14,
+    color: Colors.text3,
+    marginHorizontal: 12,
+  },
+  replitButton: {
+    backgroundColor: '#1C1917',
+    height: 56,
+    borderRadius: 12,
+    flexDirection: 'row-reverse',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#3F3F46',
+  },
+  replitButtonText: {
+    fontFamily: 'Cairo_700Bold',
+    fontSize: 16,
     color: Colors.white,
   },
   footer: {

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { apiRequest, setAuthToken } from '@/lib/query-client';
+import * as WebBrowser from 'expo-web-browser';
+import { apiRequest, setAuthToken, getApiUrl } from '@/lib/query-client';
 
 export interface User {
   id: string;
@@ -17,6 +18,7 @@ interface AuthContextValue {
   currentUser: User | null;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
+  loginWithReplit: () => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (data: Partial<User>) => Promise<void>;
@@ -96,6 +98,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const loginWithReplit = async () => {
+    const apiBase = getApiUrl();
+    const redirectUrl = 'khadamati://auth-callback';
+    const authUrl = `${apiBase}/auth/replit?redirect=${encodeURIComponent(redirectUrl)}`;
+
+    const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
+
+    if (result.type !== 'success') {
+      throw new Error('تم إلغاء تسجيل الدخول');
+    }
+
+    const url = new URL(result.url);
+    const token = url.searchParams.get('token');
+    if (!token) throw new Error('لم يتم استلام رمز المصادقة');
+
+    setAuthToken(token);
+    setToken(token);
+    await AsyncStorage.setItem('auth_token', token);
+
+    const meResponse = await apiRequest('GET', '/api/auth/me');
+    const user = await meResponse.json();
+    if (!user.id) throw new Error('فشل جلب بيانات المستخدم');
+    setCurrentUser(user);
+  };
+
   const logout = async () => {
     setAuthToken(null);
     setToken(null);
@@ -115,6 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       currentUser,
       token,
       login,
+      loginWithReplit,
       register,
       logout,
       updateProfile,

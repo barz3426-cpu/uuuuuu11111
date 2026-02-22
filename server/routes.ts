@@ -97,7 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/auth/replit-token", async (req, res) => {
     try {
-      const replitUser = getUserInfo(req);
+      const replitUser = getUserInfo(req as any);
       if (!replitUser || !replitUser.id) {
         return res.status(401).json({ message: "Not authenticated with Replit" });
       }
@@ -114,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else {
           const randomPassword = await bcrypt.hash(Math.random().toString(36) + Date.now(), 10);
           user = await storage.createUser({
-            name: replitUser.name || replitUser.login || "Replit User",
+            name: replitUser.name || "Replit User",
             email: syntheticEmail,
             password: randomPassword,
             role: "customer",
