@@ -26,6 +26,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(driver)" />
       <Stack.Screen name="(admin)" />
       <Stack.Screen name="store/[id]" />
+      <Stack.Screen name="category/[id]" />
     </Stack>
   );
 }
