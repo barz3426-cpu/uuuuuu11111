@@ -55,7 +55,7 @@ export default function AdminDashboard() {
 
       <View style={styles.kpiGrid}>
         <KpiCard icon="receipt" value={String(orders.length)} label="إجمالي الطلبات" color="#7C3AED" bg="#EDE9FE" sub={`${pendingOrders} قيد الانتظار`} />
-        <KpiCard icon="cash" value={`${totalRevenue} ر.س`} label="الإيرادات" color={Colors.success} bg="#DCFCE7" sub="هذا الشهر" />
+        <KpiCard icon="cash" value={`${totalRevenue} د.ع`} label="الإيرادات" color={Colors.success} bg="#DCFCE7" sub="هذا الشهر" />
         <KpiCard icon="storefront" value={String(stores.length)} label="المتاجر" color={Colors.orange} bg={Colors.orange + '20'} sub={`${stores.filter(s => s.isOpen).length} مفتوح`} />
         <KpiCard icon="cube" value={String(products.length)} label="المنتجات" color={Colors.teal} bg={Colors.teal + '20'} />
       </View>
@@ -90,7 +90,7 @@ export default function AdminDashboard() {
                   <Text style={styles.orderStore}>{order.storeName}</Text>
                 </View>
                 <View style={styles.orderRight}>
-                  <Text style={styles.orderTotal}>{order.total} ر.س</Text>
+                  <Text style={styles.orderTotal}>{order.total} د.ع</Text>
                   <View style={[styles.miniStatus, {
                     backgroundColor:
                       order.status === 'delivered' ? '#DCFCE7' :

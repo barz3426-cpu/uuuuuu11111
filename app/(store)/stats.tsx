@@ -51,7 +51,7 @@ export default function StatsScreen() {
 
       <View style={styles.statsGrid}>
         <StatCard icon="checkmark-circle" value={String(delivered)} label="تم التوصيل" color={Colors.success} bg="#DCFCE7" />
-        <StatCard icon="cash" value={`${revenue} ر.س`} label="الإيرادات" color={Colors.teal} bg={Colors.teal + '20'} />
+        <StatCard icon="cash" value={`${revenue} د.ع`} label="الإيرادات" color={Colors.teal} bg={Colors.teal + '20'} />
         <StatCard icon="time" value={String(pending)} label="قيد الانتظار" color={Colors.warning} bg="#FEF3C7" />
         <StatCard icon="close-circle" value={String(rejected)} label="مرفوضة" color={Colors.error} bg="#FEE2E2" />
       </View>

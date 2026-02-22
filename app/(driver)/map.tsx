@@ -18,11 +18,11 @@ const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
 
 // Simulated restaurant coords per store
 const STORE_COORDS: Record<string, [number, number]> = {
-  's1': [46.6833, 24.6950], 's2': [46.6753, 24.6877],
-  's3': [46.7200, 24.6800], 's4': [46.6600, 24.7100],
-  's5': [46.6900, 24.6700], 's6': [46.7100, 24.7000],
-  's7': [46.6500, 24.6600], 's8': [46.7300, 24.6900],
-  's9': [46.6780, 24.7010], 's10': [46.6920, 24.6830],
+  's1': [44.3661, 33.3152], 's2': [44.3802, 33.3406],
+  's3': [44.3421, 33.2988], 's4': [44.4101, 33.3521],
+  's5': [44.3950, 33.3210], 's6': [44.3580, 33.3680],
+  's7': [44.3280, 33.2850], 's8': [44.4250, 33.3380],
+  's9': [44.3720, 33.3050], 's10': [44.3890, 33.3290],
 };
 
 function getRestaurantCoords(order: Order): [number, number] {
@@ -37,7 +37,7 @@ function getCustomerCoords(order: Order): [number, number] {
 
 const STATUS_COLOR: Record<string, string> = {
   pending: '#F59E0B', accepted: '#3B82F6',
-  preparing: '#8B5CF6', out_for_delivery: '#00B4A6',
+  preparing: '#8B5CF6', out_for_delivery: '#0EA5E9',
 };
 
 type DeliveryPhase = 'idle' | 'to_restaurant' | 'to_customer';
@@ -69,7 +69,7 @@ function buildDriverMapHTML(token: string, orders: Order[]): string {
     .mapboxgl-popup-content{padding:0;border-radius:14px;overflow:hidden;min-width:220px}
     .mapboxgl-popup-tip{border-top-color:white!important}
     .popup{background:white;border-radius:14px;padding:14px;direction:rtl}
-    .popup h3{font-size:15px;font-weight:700;color:#0B1929;margin-bottom:3px}
+    .popup h3{font-size:15px;font-weight:700;color:#0C4A6E;margin-bottom:3px}
     .popup p{font-size:12px;color:#8A95A3;margin-bottom:10px;line-height:1.4}
     .popup-meta{display:flex;justify-content:space-between;margin-bottom:12px;background:#f4f6fa;border-radius:8px;padding:8px 10px}
     .popup-meta span{font-size:13px;color:#4A5568}
@@ -83,7 +83,7 @@ function buildDriverMapHTML(token: string, orders: Order[]): string {
   <div id="map"></div>
   <script>
     var ORDERS = ${pins};
-    var driverLng=46.6753, driverLat=24.6877;
+    var driverLng=44.3661, driverLat=33.3152;
     var activePopup=null;
 
     function post(obj){ var s=JSON.stringify(obj);try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(s);else window.parent.postMessage(s,'*');}catch(e){} }
@@ -108,7 +108,7 @@ function buildDriverMapHTML(token: string, orders: Order[]): string {
     }
     function addDriverMarker(lng,lat){
       var el=document.createElement('div');
-      el.style.cssText='width:48px;height:48px;background:#00B4A6;border-radius:50%;border:4px solid white;box-shadow:0 4px 14px rgba(0,180,166,.5);display:flex;align-items:center;justify-content:center;font-size:22px;';
+      el.style.cssText='width:48px;height:48px;background:#0EA5E9;border-radius:50%;border:4px solid white;box-shadow:0 4px 14px rgba(14,165,233,.5);display:flex;align-items:center;justify-content:center;font-size:22px;';
       el.innerHTML='🚗';
       if(driverMarker)driverMarker.remove();
       driverMarker=new mapboxgl.Marker({element:el,anchor:'center'}).setLngLat([lng,lat]).addTo(map);
@@ -128,7 +128,7 @@ function buildDriverMapHTML(token: string, orders: Order[]): string {
           '<div class="popup">'+
           '<h3>'+o.storeName+'</h3>'+
           '<p>'+o.address+'</p>'+
-          '<div class="popup-meta"><span>'+o.itemCount+' منتجات</span><strong>'+o.total+' ر.س</strong></div>'+
+          '<div class="popup-meta"><span>'+o.itemCount+' منتجات</span><strong>'+o.total+' د.ع</strong></div>'+
           '<button class="accept-btn" onclick="acceptOrder(\''+o.id+'\')">🟢 &nbsp;اقبل الطلب</button>'+
           '</div>'
         );
@@ -161,7 +161,7 @@ function buildDriverMapHTML(token: string, orders: Order[]): string {
         var dist=(d.routes[0].distance/1000).toFixed(1);
         clearRoute();
         map.addSource('route',{type:'geojson',data:{type:'Feature',geometry:geom}});
-        map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':phase==='restaurant'?'#F59E0B':'#00B4A6','line-width':6,'line-opacity':.9}});
+        map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':phase==='restaurant'?'#F59E0B':'#0EA5E9','line-width':6,'line-opacity':.9}});
         var bounds=new mapboxgl.LngLatBounds();
         geom.coordinates.forEach(function(c){bounds.extend(c);});
         map.fitBounds(bounds,{padding:70});
@@ -333,7 +333,7 @@ export default function DriverMapScreen() {
       <LinearGradient colors={['#B45309', '#F59E0B']} style={[styles.header, { paddingTop: topPad + 10 }]}>
         <View style={styles.headerRow}>
           <View style={styles.legend}>
-            {[{ color: '#F59E0B', label: 'انتظار' }, { color: '#8B5CF6', label: 'جاهز' }, { color: '#00B4A6', label: 'في الطريق' }].map(l => (
+            {[{ color: '#F59E0B', label: 'انتظار' }, { color: '#8B5CF6', label: 'جاهز' }, { color: '#0EA5E9', label: 'في الطريق' }].map(l => (
               <View key={l.label} style={styles.legendItem}>
                 <View style={[styles.legendDot, { backgroundColor: l.color }]} />
                 <Text style={styles.legendText}>{l.label}</Text>
@@ -355,7 +355,7 @@ export default function DriverMapScreen() {
             style={styles.routeBannerGrad}
           >
             <View style={styles.routeBannerLeft}>
-              <View style={[styles.routePhaseIcon, { backgroundColor: phase === 'to_restaurant' ? '#F59E0B' : '#00B4A6' }]}>
+              <View style={[styles.routePhaseIcon, { backgroundColor: phase === 'to_restaurant' ? '#F59E0B' : '#0EA5E9' }]}>
                 <Ionicons name={phase === 'to_restaurant' ? 'restaurant' : 'person'} size={16} color="#fff" />
               </View>
               <View>
@@ -402,7 +402,7 @@ export default function DriverMapScreen() {
             </View>
             <View style={[styles.orderSummaryBadge, { backgroundColor: phase === 'to_restaurant' ? '#FEF3C7' : '#CCFBF1' }]}>
               <Text style={[styles.orderSummaryTotal, { color: phase === 'to_restaurant' ? '#B45309' : '#047857' }]}>
-                {selectedOrder.total} ر.س
+                {selectedOrder.total} د.ع
               </Text>
             </View>
           </View>
@@ -440,7 +440,7 @@ export default function DriverMapScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B1929' },
+  container: { flex: 1, backgroundColor: '#0C4A6E' },
 
   header: { paddingHorizontal: 20, paddingBottom: 14 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

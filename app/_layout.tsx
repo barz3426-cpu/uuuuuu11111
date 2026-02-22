@@ -74,7 +74,7 @@ export default function RootLayout() {
   }, [fontsLoaded]);
 
   if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: "#0B1929" }} />;
+    return <View style={{ flex: 1, backgroundColor: "#0C4A6E" }} />;
   }
 
   return (

@@ -29,7 +29,7 @@ function HistoryCard({ order }: { order: Order }) {
         </View>
       </View>
       <View style={styles.cardRight}>
-        <Text style={styles.earning}>{earning} ر.س</Text>
+        <Text style={styles.earning}>{earning} د.ع</Text>
         <Text style={styles.earningLbl}>العمولة</Text>
       </View>
     </View>
@@ -54,7 +54,7 @@ export default function DriverHistoryScreen() {
             <Text style={styles.summaryLbl}>توصيلة</Text>
           </View>
           <View style={[styles.summaryItem, styles.summaryBorder]}>
-            <Text style={styles.summaryVal}>{totalEarned} ر.س</Text>
+            <Text style={styles.summaryVal}>{totalEarned} د.ع</Text>
             <Text style={styles.summaryLbl}>إجمالي الأرباح</Text>
           </View>
           <View style={styles.summaryItem}>
@@ -83,7 +83,7 @@ export default function DriverHistoryScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surface2 },
-  header: { backgroundColor: '#0B1929', paddingHorizontal: 20, paddingBottom: 20 },
+  header: { backgroundColor: '#0C4A6E', paddingHorizontal: 20, paddingBottom: 20 },
   title: { fontSize: 22, fontFamily: 'Cairo_700Bold', color: '#fff', marginBottom: 14 },
   summaryRow: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 14, padding: 14 },
   summaryItem: { flex: 1, alignItems: 'center' },

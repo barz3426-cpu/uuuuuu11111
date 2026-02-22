@@ -1,24 +1,24 @@
-const TEAL = "#00B4A6";
-const TEAL_DARK = "#009B8E";
-const NAVY = "#0B1929";
-const NAVY_LIGHT = "#102240";
+const SKY = "#0EA5E9";
+const SKY_DARK = "#0284C7";
+const SKY_DEEPER = "#0C4A6E";
+const SKY_NAVY = "#075985";
 const SURFACE = "#FFFFFF";
-const SURFACE_2 = "#F4F6FA";
-const SURFACE_3 = "#E8ECF4";
-const TEXT = "#0B1929";
-const TEXT_2 = "#4A5568";
-const TEXT_3 = "#8A95A3";
-const BORDER = "#DDE3EE";
+const SURFACE_2 = "#F0F9FF";
+const SURFACE_3 = "#E0F2FE";
+const TEXT = "#1E293B";
+const TEXT_2 = "#475569";
+const TEXT_3 = "#94A3B8";
+const BORDER = "#BAE6FD";
 const SUCCESS = "#22C55E";
 const WARNING = "#F59E0B";
 const ERROR = "#EF4444";
 const ORANGE = "#FF6B35";
 
 export const Colors = {
-  teal: TEAL,
-  tealDark: TEAL_DARK,
-  navy: NAVY,
-  navyLight: NAVY_LIGHT,
+  teal: SKY,
+  tealDark: SKY_DARK,
+  navy: SKY_DEEPER,
+  navyLight: SKY_NAVY,
   surface: SURFACE,
   surface2: SURFACE_2,
   surface3: SURFACE_3,
@@ -33,15 +33,15 @@ export const Colors = {
   white: "#FFFFFF",
   black: "#000000",
   cardBg: "#FFFFFF",
-  overlay: "rgba(11, 25, 41, 0.6)",
+  overlay: "rgba(12, 74, 110, 0.6)",
 };
 
 export default {
   light: {
     text: TEXT,
     background: SURFACE,
-    tint: TEAL,
+    tint: SKY,
     tabIconDefault: TEXT_3,
-    tabIconSelected: TEAL,
+    tabIconSelected: SKY,
   },
 };

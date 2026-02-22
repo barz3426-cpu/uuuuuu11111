@@ -1,7 +1,7 @@
 "use no memo";
 import React, { createContext, useContext, useState, useMemo, ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/query-client';
+import { apiRequest, getAuthToken } from '@/lib/query-client';
 
 export type UserRole = 'customer' | 'store' | 'driver' | 'admin' | null;
 
@@ -178,6 +178,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const ordersQuery = useQuery<Order[]>({
     queryKey: ['/api/orders'],
+    enabled: !!getAuthToken(),
     select: (data: any) => Array.isArray(data) ? data.map(normalizeOrder) : [],
   });
 

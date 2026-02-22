@@ -141,7 +141,7 @@ export default function CustomerProfileScreen() {
                   </Text>
                 </View>
                 <View style={styles.orderStatusContainer}>
-                  <Text style={styles.orderTotal}>{order.total.toFixed(2)} ر.س</Text>
+                  <Text style={styles.orderTotal}>{order.total.toFixed(2)} د.ع</Text>
                   <View style={[styles.statusBadge, { backgroundColor: getStatusColor(order.status) + '20' }]}>
                     <Text style={[styles.statusText, { color: getStatusColor(order.status) }]}>
                       {getStatusText(order.status)}

@@ -79,7 +79,7 @@ export default function AdminOrders() {
       </View>
 
       <View style={styles.orderFooter}>
-        <Text style={styles.totalPrice}>{item.total} ر.س</Text>
+        <Text style={styles.totalPrice}>{item.total} د.ع</Text>
         {['pending', 'accepted', 'preparing', 'out_for_delivery'].includes(item.status) && (
           <Pressable style={styles.cancelBtn} onPress={() => handleCancelOrder(item)}>
             <Text style={styles.cancelBtnText}>إلغاء الطلب</Text>

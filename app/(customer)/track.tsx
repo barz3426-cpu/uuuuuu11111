@@ -16,11 +16,11 @@ const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
 
 // Simulated restaurant coords per store (matching driver map)
 const STORE_COORDS: Record<string, [number, number]> = {
-  's1': [46.6833, 24.6950], 's2': [46.6753, 24.6877],
-  's3': [46.7200, 24.6800], 's4': [46.6600, 24.7100],
-  's5': [46.6900, 24.6700], 's6': [46.7100, 24.7000],
-  's7': [46.6500, 24.6600], 's8': [46.7300, 24.6900],
-  's9': [46.6780, 24.7010], 's10': [46.6920, 24.6830],
+  's1': [44.3661, 33.3152], 's2': [44.3802, 33.3406],
+  's3': [44.3421, 33.2988], 's4': [44.4101, 33.3521],
+  's5': [44.3950, 33.3210], 's6': [44.3580, 33.3680],
+  's7': [44.3280, 33.2850], 's8': [44.4250, 33.3380],
+  's9': [44.3720, 33.3050], 's10': [44.3890, 33.3290],
 };
 
 function getRestaurantCoords(order: Order): [number, number] {
@@ -47,7 +47,7 @@ function buildTrackMapHTML(token: string, order: Order): string {
     html,body{width:100%;height:100%;overflow:hidden;font-family:system-ui,sans-serif}
     #map{width:100%;height:100%}
     #loader{position:fixed;inset:0;z-index:999;background:#f4f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-    .spin{width:44px;height:44px;border:4px solid #e2e8f0;border-top-color:#00B4A6;border-radius:50%;animation:spin .8s linear infinite}
+    .spin{width:44px;height:44px;border:4px solid #e2e8f0;border-top-color:#0EA5E9;border-radius:50%;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
   </style>
 </head>
@@ -75,7 +75,7 @@ function buildTrackMapHTML(token: string, order: Order): string {
       
       // Customer marker
       var elCust = document.createElement('div');
-      elCust.style.cssText='width:32px;height:32px;background:#00B4A6;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;';
+      elCust.style.cssText='width:32px;height:32px;background:#0EA5E9;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;';
       elCust.innerHTML='🏠';
       new mapboxgl.Marker({element:elCust}).setLngLat(customerCoords).addTo(map);
 
@@ -98,7 +98,7 @@ function buildTrackMapHTML(token: string, order: Order): string {
     function updateDriverMarker(lng, lat) {
       if(!driverMarker) {
         var el = document.createElement('div');
-        el.style.cssText='width:40px;height:40px;background:#00B4A6;border-radius:50%;border:3px solid white;box-shadow:0 4px 12px rgba(0,180,166,0.4);display:flex;align-items:center;justify-content:center;font-size:20px;z-index:10;';
+        el.style.cssText='width:40px;height:40px;background:#0EA5E9;border-radius:50%;border:3px solid white;box-shadow:0 4px 12px rgba(14,165,233,0.4);display:flex;align-items:center;justify-content:center;font-size:20px;z-index:10;';
         el.innerHTML='🚗';
         driverMarker = new mapboxgl.Marker({element:el}).setLngLat([lng, lat]).addTo(map);
       } else {
@@ -211,7 +211,7 @@ export default function TrackScreen() {
         
         {/* Status Banner */}
         <View style={styles.statusBanner}>
-          <LinearGradient colors={['rgba(11,25,41,0.9)', 'rgba(11,25,41,0.8)']} style={styles.statusGrad}>
+          <LinearGradient colors={['rgba(12,74,110,0.9)', 'rgba(12,74,110,0.8)']} style={styles.statusGrad}>
             <View style={styles.statusIcon}>
               <Ionicons name="bicycle" size={24} color={Colors.teal} />
             </View>
@@ -246,11 +246,11 @@ export default function TrackScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B1929' },
+  container: { flex: 1, backgroundColor: '#0C4A6E' },
   errorContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   header: {
     flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 15,
-    backgroundColor: '#0B1929', zIndex: 10
+    backgroundColor: '#0C4A6E', zIndex: 10
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerInfo: { flex: 1, alignItems: 'flex-end' },
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 10, elevation: 5
   },
   statusGrad: { flexDirection: 'row-reverse', alignItems: 'center', padding: 15, gap: 15 },
-  statusIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(0,180,166,0.1)', alignItems: 'center', justifyContent: 'center' },
+  statusIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(14,165,233,0.1)', alignItems: 'center', justifyContent: 'center' },
   statusTitle: { fontSize: 15, fontFamily: 'Cairo_700Bold', color: '#fff', textAlign: 'right' },
   statusDetail: { fontSize: 12, fontFamily: 'Cairo_400Regular', color: 'rgba(255,255,255,0.7)', textAlign: 'right', marginTop: 2 },
   

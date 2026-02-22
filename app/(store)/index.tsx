@@ -44,7 +44,7 @@ function OrderCard({ order, onAccept, onReject, onPrepare }: {
           <View key={i} style={styles.itemRow}>
             <Text style={styles.itemQty}>×{item.quantity}</Text>
             <Text style={styles.itemName}>{item.product.nameAr}</Text>
-            <Text style={styles.itemPrice}>{item.product.price * item.quantity} ر.س</Text>
+            <Text style={styles.itemPrice}>{item.product.price * item.quantity} د.ع</Text>
           </View>
         ))}
       </View>
@@ -54,7 +54,7 @@ function OrderCard({ order, onAccept, onReject, onPrepare }: {
           <Ionicons name="location-outline" size={14} color={Colors.text3} />
           <Text style={styles.address} numberOfLines={1}>{order.address}</Text>
         </View>
-        <Text style={styles.total}>{order.total} ر.س</Text>
+        <Text style={styles.total}>{order.total} د.ع</Text>
       </View>
 
       {order.status === 'pending' && (

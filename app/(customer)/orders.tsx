@@ -49,7 +49,7 @@ function OrderCard({ order }: { order: Order }) {
 
       <View style={styles.cardFooter}>
         <Text style={styles.totalLabel}>الإجمالي</Text>
-        <Text style={styles.totalAmount}>{order.total} ر.س</Text>
+        <Text style={styles.totalAmount}>{order.total} د.ع</Text>
       </View>
 
       {order.status === 'out_for_delivery' && (
@@ -99,7 +99,7 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surface2 },
   header: {
-    backgroundColor: '#0B1929', paddingHorizontal: 20, paddingBottom: 20,
+    backgroundColor: '#0C4A6E', paddingHorizontal: 20, paddingBottom: 20,
   },
   title: { fontSize: 24, fontFamily: 'Cairo_700Bold', color: '#fff' },
   subtitle: { fontSize: 13, fontFamily: 'Cairo_400Regular', color: 'rgba(255,255,255,0.5)', marginTop: 2 },

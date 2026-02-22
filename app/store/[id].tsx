@@ -84,7 +84,7 @@ function ProductCard({ product, cartQty, accentColor, onAdd, onRemove }: {
           <AddButton product={product} count={cartQty} onAdd={onAdd} onRemove={onRemove} />
           <View>
             <Text style={[styles.productPrice, { color: accentColor }]}>{product.price}</Text>
-            <Text style={styles.currency}>ر.س</Text>
+            <Text style={styles.currency}>د.ع</Text>
           </View>
         </View>
       </View>
@@ -230,7 +230,7 @@ export default function StoreDetailScreen() {
             }]}>
               <Ionicons name="bicycle-outline" size={15} color={store.deliveryFee === 0 ? Colors.success : Colors.text3} />
               <Text style={[styles.metaChipTextGray, store.deliveryFee === 0 && { color: Colors.success }]}>
-                {store.deliveryFee === 0 ? 'مجاني' : `${store.deliveryFee} ر.س`}
+                {store.deliveryFee === 0 ? 'مجاني' : `${store.deliveryFee} د.ع`}
               </Text>
             </View>
           </View>
@@ -281,7 +281,7 @@ export default function StoreDetailScreen() {
                 </View>
                 <Text style={styles.viewCartText}>عرض السلة</Text>
               </View>
-              <Text style={styles.cartTotalText}>{cartStoreTotal} ر.س</Text>
+              <Text style={styles.cartTotalText}>{cartStoreTotal} د.ع</Text>
             </LinearGradient>
           </Pressable>
         </View>

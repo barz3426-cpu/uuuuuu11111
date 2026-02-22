@@ -117,7 +117,7 @@ export default function AdminStores() {
         </View>
         <View style={styles.storeStat}>
           <Ionicons name="bicycle-outline" size={14} color={Colors.text3} />
-          <Text style={styles.storeStatText}>{item.deliveryFee} ر.س</Text>
+          <Text style={styles.storeStatText}>{item.deliveryFee} د.ع</Text>
         </View>
       </View>
     </Pressable>
@@ -229,7 +229,7 @@ export default function AdminStores() {
                 <View style={styles.productCard}>
                   <View style={styles.productInfo}>
                     <Text style={styles.productName}>{item.nameAr}</Text>
-                    <Text style={styles.productPrice}>{item.price} ر.س</Text>
+                    <Text style={styles.productPrice}>{item.price} د.ع</Text>
                   </View>
                   <Pressable 
                     onPress={() => {

@@ -38,7 +38,7 @@ function buildMapHTML(token: string): string {
     }
     .spinner {
       width: 48px; height: 48px; border: 4px solid #e2e8f0;
-      border-top-color: #00B4A6; border-radius: 50%;
+      border-top-color: #0EA5E9; border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -52,7 +52,7 @@ function buildMapHTML(token: string): string {
     }
     .pin-icon {
       width: 44px; height: 44px;
-      background: #00B4A6; border-radius: 50% 50% 50% 0;
+      background: #0EA5E9; border-radius: 50% 50% 50% 0;
       transform: rotate(-45deg);
       border: 3px solid white;
       box-shadow: 0 4px 16px rgba(0,0,0,0.35);
@@ -71,11 +71,11 @@ function buildMapHTML(token: string): string {
       z-index: 20;
     }
     .confirm-btn {
-      background: #00B4A6; color: white; border: none;
+      background: #0EA5E9; color: white; border: none;
       border-radius: 16px; width: 100%; padding: 16px;
       font-size: 17px; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 4px 20px rgba(0,180,166,0.5);
+      box-shadow: 0 4px 20px rgba(14,165,233,0.5);
     }
     .confirm-btn:active { opacity: 0.85; }
 
@@ -270,7 +270,7 @@ export default function MapPickerScreen() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={['#0B1929', '#0F2340']} style={[styles.header, { paddingTop: topPad + 10 }]}>
+      <LinearGradient colors={['#0C4A6E', '#0369A1']} style={[styles.header, { paddingTop: topPad + 10 }]}>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="arrow-forward" size={22} color="#fff" />
         </Pressable>
@@ -302,7 +302,7 @@ export default function MapPickerScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B1929' },
+  container: { flex: 1, backgroundColor: '#0C4A6E' },
   header: {
     paddingHorizontal: 20, paddingBottom: 14,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

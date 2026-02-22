@@ -57,7 +57,7 @@ function DeliveryCard({ order, onPickup, onDeliver }: {
       </View>
 
       <View style={styles.earningRow}>
-        <Text style={styles.earning}>{Math.round(order.total * 0.08)} ر.س</Text>
+        <Text style={styles.earning}>{Math.round(order.total * 0.08)} د.ع</Text>
         <Text style={styles.earningLbl}>عمولتك</Text>
       </View>
 
@@ -115,7 +115,7 @@ export default function DriverOrdersScreen() {
             <Text style={styles.statLbl}>تم التوصيل</Text>
           </View>
           <View style={[styles.statItem, styles.statBorder]}>
-            <Text style={styles.statVal}>{orders.filter(o => o.status === 'delivered').reduce((s, o) => s + Math.round(o.total * 0.08), 0)} ر.س</Text>
+            <Text style={styles.statVal}>{orders.filter(o => o.status === 'delivered').reduce((s, o) => s + Math.round(o.total * 0.08), 0)} د.ع</Text>
             <Text style={styles.statLbl}>أرباح اليوم</Text>
           </View>
           <View style={styles.statItem}>
