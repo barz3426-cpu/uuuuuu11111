@@ -94,6 +94,10 @@ function ClassicTabLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="track"
+        options={{ href: null }}
+      />
     </Tabs>
   );
 }
