@@ -13,6 +13,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "bicycle", selected: "bicycle" }} />
         <Label>الطلبات</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="map">
+        <Icon sf={{ default: "map", selected: "map.fill" }} />
+        <Label>الخريطة</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="history">
         <Icon sf={{ default: "clock", selected: "clock.fill" }} />
         <Label>التاريخ</Label>
@@ -46,8 +50,27 @@ function ClassicTabLayout() {
           ) : null,
       }}
     >
-      <Tabs.Screen name="index" options={{ tabBarLabel: "الطلبات", tabBarIcon: ({ color, size }) => <Ionicons name="bicycle" size={size} color={color} /> }} />
-      <Tabs.Screen name="history" options={{ tabBarLabel: "التاريخ", tabBarIcon: ({ color, size }) => <Ionicons name="time" size={size} color={color} /> }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          tabBarLabel: "الطلبات",
+          tabBarIcon: ({ color, size }) => <Ionicons name="bicycle" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="map"
+        options={{
+          tabBarLabel: "الخريطة",
+          tabBarIcon: ({ color, size }) => <Ionicons name="map" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="history"
+        options={{
+          tabBarLabel: "التاريخ",
+          tabBarIcon: ({ color, size }) => <Ionicons name="time" size={size} color={color} />,
+        }}
+      />
     </Tabs>
   );
 }
