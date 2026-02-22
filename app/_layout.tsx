@@ -27,6 +27,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(admin)" />
       <Stack.Screen name="store/[id]" />
       <Stack.Screen name="category/[id]" />
+      <Stack.Screen name="map-picker" />
     </Stack>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable,
   Platform, TextInput, Alert, Image, ActivityIndicator,
@@ -6,8 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import * as Location from 'expo-location';
+import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Colors } from '@/constants/colors';
 import { useApp } from '@/context/AppContext';
@@ -21,10 +20,11 @@ const PAYMENT_METHODS = [
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
   const { cart, removeFromCart, updateCartQty, cartTotal, placeOrder, stores } = useApp();
+  const params = useLocalSearchParams<{ pickedLat?: string; pickedLng?: string; pickedAddress?: string }>();
+
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   const [placing, setPlacing] = useState(false);
-  const [locating, setLocating] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [payMethod, setPayMethod] = useState('cash');
 
@@ -35,62 +35,26 @@ export default function CartScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const bottomPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
-  const handleGetLocation = async () => {
-    if (Platform.OS === 'web') {
-      if (!navigator.geolocation) {
-        Alert.alert('غير مدعوم', 'تحديد الموقع غير مدعوم في هذا المتصفح');
-        return;
+  // Receive picked location from map picker
+  useFocusEffect(
+    useCallback(() => {
+      if (params.pickedLat && params.pickedLng && params.pickedAddress) {
+        setCoords({ lat: parseFloat(params.pickedLat), lng: parseFloat(params.pickedLng) });
+        setAddress(params.pickedAddress);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-      setLocating(true);
-      navigator.geolocation.getCurrentPosition(
-        async pos => {
-          const { latitude, longitude } = pos.coords;
-          setCoords({ lat: latitude, lng: longitude });
-          try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=ar`);
-            const data = await res.json();
-            const addr = data.display_name ?? `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-            setAddress(addr);
-          } catch {
-            setAddress(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
-          }
-          setLocating(false);
-        },
-        () => {
-          Alert.alert('خطأ', 'لم نتمكن من تحديد موقعك');
-          setLocating(false);
-        }
-      );
-      return;
-    }
-    setLocating(true);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert('إذن مرفوض', 'يلزم إذن الوصول إلى الموقع لتحديد عنوان التوصيل');
-        setLocating(false);
-        return;
-      }
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      const { latitude, longitude } = loc.coords;
-      setCoords({ lat: latitude, lng: longitude });
-      const [geo] = await Location.reverseGeocodeAsync({ latitude, longitude });
-      if (geo) {
-        const parts = [geo.street, geo.district, geo.city, geo.region].filter(Boolean);
-        setAddress(parts.join('، '));
-      } else {
-        setAddress(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
-      }
-    } catch {
-      Alert.alert('خطأ', 'تعذر تحديد الموقع، يرجى الإدخال يدوياً');
-    }
-    setLocating(false);
+    }, [params.pickedLat, params.pickedLng, params.pickedAddress])
+  );
+
+  const handleOpenMap = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    router.push('/map-picker');
   };
 
   const handlePlaceOrder = async () => {
     if (!address.trim()) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert('تنبيه', 'الرجاء إدخال عنوان التوصيل أو تحديد موقعك');
+      Alert.alert('تنبيه', 'الرجاء تحديد موقع التوصيل على الخريطة أو إدخال العنوان يدوياً');
       return;
     }
     if (cart.length === 0) return;
@@ -110,7 +74,6 @@ export default function CartScreen() {
     router.replace('/(customer)/orders');
   };
 
-  // Empty cart
   if (cart.length === 0) {
     return (
       <View style={styles.container}>
@@ -171,67 +134,78 @@ export default function CartScreen() {
                   <Ionicons name="cube-outline" size={22} color={Colors.teal} />
                 </View>
               )}
-
               <View style={styles.cartItemInfo}>
                 <Text style={styles.productName}>{item.product.nameAr}</Text>
                 <Text style={styles.productPrice}>{item.product.price} ر.س</Text>
               </View>
-
               <View style={styles.itemActions}>
                 <View style={styles.qtyRow}>
                   <Pressable
                     style={styles.qtyBtn}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      updateCartQty(item.product.id, item.quantity + 1);
-                    }}
+                    onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); updateCartQty(item.product.id, item.quantity + 1); }}
                   >
                     <Ionicons name="add" size={14} color="#fff" />
                   </Pressable>
                   <Text style={styles.qtyNum}>{item.quantity}</Text>
                   <Pressable
                     style={[styles.qtyBtn, styles.qtyBtnMinus]}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      updateCartQty(item.product.id, item.quantity - 1);
-                    }}
+                    onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); updateCartQty(item.product.id, item.quantity - 1); }}
                   >
                     <Ionicons name={item.quantity === 1 ? 'trash-outline' : 'remove'} size={14} color={item.quantity === 1 ? Colors.error : Colors.teal} />
                   </Pressable>
                 </View>
-                <Text style={styles.itemTotal}>{(item.product.price * item.quantity)} ر.س</Text>
+                <Text style={styles.itemTotal}>{item.product.price * item.quantity} ر.س</Text>
               </View>
             </View>
           ))}
         </View>
 
-        {/* Delivery Address */}
+        {/* Delivery Location */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Ionicons name="location" size={16} color={Colors.teal} />
-            <Text style={styles.sectionTitle}>عنوان التوصيل</Text>
+            <Text style={styles.sectionTitle}>موقع التوصيل</Text>
           </View>
 
-          <Pressable
-            style={[styles.locationBtn, coords && styles.locationBtnActive]}
-            onPress={handleGetLocation}
-            disabled={locating}
-          >
-            {locating ? (
-              <ActivityIndicator size="small" color={Colors.teal} />
-            ) : (
-              <Ionicons name={coords ? 'location' : 'locate-outline'} size={18} color={coords ? '#fff' : Colors.teal} />
-            )}
-            <Text style={[styles.locationBtnText, coords && styles.locationBtnTextActive]}>
-              {locating ? 'جاري تحديد الموقع...' : coords ? 'تم تحديد الموقع ✓' : 'تحديد موقعي الحالي'}
-            </Text>
+          {/* Map picker button */}
+          <Pressable style={styles.mapPickerBtn} onPress={handleOpenMap}>
+            <LinearGradient colors={coords ? ['#00B4A6', '#007A70'] : ['#1E3A5F', '#0F2340']} style={styles.mapPickerGrad}>
+              <View style={styles.mapPickerLeft}>
+                <View style={styles.mapPickerIconWrap}>
+                  <Ionicons name="map" size={22} color="#fff" />
+                </View>
+                <View style={styles.mapPickerText}>
+                  <Text style={styles.mapPickerTitle}>
+                    {coords ? 'تم تحديد الموقع ✓' : 'تحديد الموقع على الخريطة'}
+                  </Text>
+                  <Text style={styles.mapPickerSub}>
+                    {coords ? `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}` : 'اضغط لفتح خريطة Mapbox'}
+                  </Text>
+                </View>
+              </View>
+              <Ionicons name="chevron-back" size={18} color="rgba(255,255,255,0.7)" />
+            </LinearGradient>
           </Pressable>
+
+          {/* Address preview / manual input */}
+          {(address || coords) && (
+            <View style={styles.addressPreview}>
+              <Ionicons name="pin" size={15} color={Colors.teal} style={{ marginTop: 2 }} />
+              <Text style={styles.addressPreviewText} numberOfLines={3}>{address}</Text>
+            </View>
+          )}
+
+          <View style={styles.orDivider}>
+            <View style={styles.orLine} />
+            <Text style={styles.orText}>أو أدخل يدوياً</Text>
+            <View style={styles.orLine} />
+          </View>
 
           <View style={styles.addressInputWrap}>
             <Ionicons name="map-outline" size={18} color={Colors.text3} style={styles.addrIcon} />
             <TextInput
               style={styles.addressInput}
-              placeholder="أو أدخل العنوان يدوياً..."
+              placeholder="أدخل العنوان يدوياً..."
               placeholderTextColor={Colors.text3}
               value={address}
               onChangeText={setAddress}
@@ -239,13 +213,6 @@ export default function CartScreen() {
               textAlign="right"
             />
           </View>
-
-          {coords && (
-            <View style={styles.coordsBadge}>
-              <Ionicons name="pin" size={12} color={Colors.teal} />
-              <Text style={styles.coordsText}>{coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</Text>
-            </View>
-          )}
         </View>
 
         {/* Payment Method */}
@@ -259,10 +226,7 @@ export default function CartScreen() {
               <Pressable
                 key={pm.id}
                 style={[styles.payChip, payMethod === pm.id && styles.payChipActive]}
-                onPress={() => {
-                  setPayMethod(pm.id);
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
+                onPress={() => { setPayMethod(pm.id); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
               >
                 <Ionicons name={pm.icon} size={16} color={payMethod === pm.id ? '#fff' : Colors.text2} />
                 <Text style={[styles.payChipText, payMethod === pm.id && styles.payChipTextActive]}>{pm.label}</Text>
@@ -280,7 +244,7 @@ export default function CartScreen() {
           <View style={styles.noteWrap}>
             <TextInput
               style={styles.noteInput}
-              placeholder="أي تعليمات إضافية للمطعم أو السائق..."
+              placeholder="أي تعليمات إضافية..."
               placeholderTextColor={Colors.text3}
               value={note}
               onChangeText={setNote}
@@ -317,7 +281,7 @@ export default function CartScreen() {
           </View>
         </View>
 
-        <View style={{ height: 120 }} />
+        <View style={{ height: 130 }} />
       </ScrollView>
 
       {/* Checkout Bar */}
@@ -349,8 +313,6 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surface2 },
   scroll: { flex: 1 },
-
-  // Header
   header: { paddingHorizontal: 20, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerEmpty: { paddingHorizontal: 20, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   backBtn: { width: 42, height: 42, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
@@ -358,7 +320,6 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 20, fontFamily: 'Cairo_700Bold', color: '#fff' },
   headerSub: { fontSize: 12, fontFamily: 'Cairo_400Regular', color: 'rgba(255,255,255,0.55)', marginTop: 2 },
 
-  // Sections
   section: {
     backgroundColor: '#fff', marginHorizontal: 16, marginTop: 14,
     borderRadius: 18, padding: 16,
@@ -367,10 +328,10 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'flex-end', marginBottom: 14 },
   sectionTitle: { fontSize: 16, fontFamily: 'Cairo_700Bold', color: Colors.text },
 
-  // Cart Items
+  // Cart items
   cartItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   cartItemBorder: { borderBottomWidth: 1, borderBottomColor: Colors.border },
-  productImg: { width: 62, height: 62, borderRadius: 14, resizeMode: 'cover' },
+  productImg: { width: 62, height: 62, borderRadius: 14 },
   productImgFallback: { width: 62, height: 62, borderRadius: 14, backgroundColor: Colors.teal + '15', alignItems: 'center', justifyContent: 'center' },
   cartItemInfo: { flex: 1 },
   productName: { fontSize: 15, fontFamily: 'Cairo_600SemiBold', color: Colors.text, textAlign: 'right' },
@@ -382,16 +343,30 @@ const styles = StyleSheet.create({
   qtyNum: { fontSize: 15, fontFamily: 'Cairo_700Bold', color: Colors.text, minWidth: 22, textAlign: 'center' },
   itemTotal: { fontSize: 14, fontFamily: 'Cairo_700Bold', color: Colors.teal },
 
-  // Location
-  locationBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: Colors.teal + '12', borderWidth: 1.5, borderColor: Colors.teal,
-    borderRadius: 14, paddingHorizontal: 16, paddingVertical: 13, marginBottom: 10,
-    justifyContent: 'center',
+  // Map picker
+  mapPickerBtn: { borderRadius: 16, overflow: 'hidden', marginBottom: 12 },
+  mapPickerGrad: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, gap: 12 },
+  mapPickerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  mapPickerIconWrap: {
+    width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center', justifyContent: 'center',
   },
-  locationBtnActive: { backgroundColor: Colors.teal, borderColor: Colors.teal },
-  locationBtnText: { fontSize: 14, fontFamily: 'Cairo_700Bold', color: Colors.teal },
-  locationBtnTextActive: { color: '#fff' },
+  mapPickerText: { flex: 1 },
+  mapPickerTitle: { fontSize: 15, fontFamily: 'Cairo_700Bold', color: '#fff', textAlign: 'right' },
+  mapPickerSub: { fontSize: 12, fontFamily: 'Cairo_400Regular', color: 'rgba(255,255,255,0.7)', textAlign: 'right', marginTop: 2 },
+
+  addressPreview: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 8,
+    backgroundColor: Colors.teal + '0F', borderRadius: 12, padding: 12,
+    borderWidth: 1, borderColor: Colors.teal + '30', marginBottom: 12,
+    justifyContent: 'flex-end',
+  },
+  addressPreviewText: { flex: 1, fontSize: 13, fontFamily: 'Cairo_600SemiBold', color: Colors.text, textAlign: 'right', lineHeight: 20 },
+
+  orDivider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  orLine: { flex: 1, height: 1, backgroundColor: Colors.border },
+  orText: { fontSize: 12, fontFamily: 'Cairo_400Regular', color: Colors.text3 },
+
   addressInputWrap: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 10,
     backgroundColor: Colors.surface2, borderRadius: 14, padding: 12,
@@ -399,12 +374,6 @@ const styles = StyleSheet.create({
   },
   addrIcon: { marginTop: 2 },
   addressInput: { flex: 1, fontSize: 14, fontFamily: 'Cairo_400Regular', color: Colors.text, minHeight: 44 },
-  coordsBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: Colors.teal + '10', borderRadius: 8, padding: 8, marginTop: 8,
-    justifyContent: 'center',
-  },
-  coordsText: { fontSize: 11, fontFamily: 'Cairo_400Regular', color: Colors.teal },
 
   // Payment
   payRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' },
