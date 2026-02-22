@@ -5,6 +5,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
+import { useRouter } from 'expo-router';
 import { useApp, Order, OrderStatus } from '@/context/AppContext';
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; bg: string; icon: string }> = {
@@ -14,9 +15,11 @@ const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; bg: str
   out_for_delivery: { label: 'في الطريق', color: '#06B6D4', bg: '#CFFAFE', icon: 'bicycle' },
   delivered: { label: 'تم التوصيل', color: '#22C55E', bg: '#DCFCE7', icon: 'checkmark-done-circle' },
   rejected: { label: 'مرفوض', color: '#EF4444', bg: '#FEE2E2', icon: 'close-circle' },
+  cancelled: { label: 'ملغي', color: '#EF4444', bg: '#FEE2E2', icon: 'close-circle' },
 };
 
 function OrderCard({ order }: { order: Order }) {
+  const router = useRouter();
   const cfg = STATUS_CONFIG[order.status];
   const date = new Date(order.createdAt);
   const dateStr = date.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -50,10 +53,13 @@ function OrderCard({ order }: { order: Order }) {
       </View>
 
       {order.status === 'out_for_delivery' && (
-        <View style={styles.trackBar}>
+        <Pressable 
+          style={styles.trackBar}
+          onPress={() => router.push({ pathname: '/(customer)/track', params: { orderId: order.id } })}
+        >
           <Ionicons name="navigate" size={14} color={Colors.teal} />
           <Text style={styles.trackText}>تتبع الطلب في الوقت الفعلي</Text>
-        </View>
+        </Pressable>
       )}
     </View>
   );

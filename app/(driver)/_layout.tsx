@@ -21,6 +21,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "clock", selected: "clock.fill" }} />
         <Label>التاريخ</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profile">
+        <Icon sf={{ default: "person", selected: "person.fill" }} />
+        <Label>الملف الشخصي</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -69,6 +73,13 @@ function ClassicTabLayout() {
         options={{
           tabBarLabel: "التاريخ",
           tabBarIcon: ({ color, size }) => <Ionicons name="time" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          tabBarLabel: "الملف الشخصي",
+          tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} />,
         }}
       />
     </Tabs>

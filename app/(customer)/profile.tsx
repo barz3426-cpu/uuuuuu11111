@@ -1,132 +1,316 @@
-import React from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, Pressable, Platform,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
+import { useAuth } from '@/context/AuthContext';
 import { useApp } from '@/context/AppContext';
+import { LinearGradient } from 'expo-linear-gradient';
 
-const MENU_ITEMS = [
-  { icon: 'location-outline' as const, label: 'عناويني المحفوظة', sub: 'إدارة عناوين التوصيل' },
-  { icon: 'wallet-outline' as const, label: 'المحفظة الرقمية', sub: 'رصيدك: 0 ر.س' },
-  { icon: 'star-outline' as const, label: 'تقييماتي', sub: 'تقييمات المتاجر والمناديب' },
-  { icon: 'notifications-outline' as const, label: 'الإشعارات', sub: 'إعدادات التنبيهات' },
-  { icon: 'help-circle-outline' as const, label: 'المساعدة والدعم', sub: 'تواصل معنا' },
-  { icon: 'information-circle-outline' as const, label: 'عن التطبيق', sub: 'الإصدار 1.0.0' },
-];
-
-export default function ProfileScreen() {
+export default function CustomerProfileScreen() {
   const insets = useSafeAreaInsets();
-  const { setRole, orders } = useApp();
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
+  const { currentUser, logout, updateProfile } = useAuth();
+  const { orders } = useApp();
 
-  const completedOrders = orders.filter(o => o.status === 'delivered').length;
+  const [name, setName] = useState(currentUser?.name || '');
+  const [phone, setPhone] = useState(currentUser?.phone || '');
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const customerOrders = orders
+    .filter(o => o.customerId === currentUser?.id)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5);
+
+  const handleSave = async () => {
+    if (!name.trim()) {
+      Alert.alert('خطأ', 'يرجى إدخال الاسم');
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await updateProfile({ name, phone });
+      setIsEditing(false);
+    } catch (error: any) {
+      Alert.alert('خطأ', error.message || 'فشل تحديث الملف الشخصي');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'delivered': return Colors.success;
+      case 'cancelled':
+      case 'rejected': return Colors.error;
+      case 'pending': return Colors.warning;
+      default: return Colors.teal;
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'pending': return 'قيد الانتظار';
+      case 'accepted': return 'مقبول';
+      case 'preparing': return 'جاري التجهيز';
+      case 'out_for_delivery': return 'مع المندوب';
+      case 'delivered': return 'تم التوصيل';
+      case 'rejected': return 'مرفوض';
+      case 'cancelled': return 'ملغي';
+      default: return status;
+    }
+  };
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <LinearGradient colors={['#0B1929', '#102240']} style={[styles.headerGrad, { paddingTop: topPad + 10 }]}>
-        <View style={styles.avatarWrap}>
-          <LinearGradient colors={['#00B4A6', '#007A70']} style={styles.avatar}>
-            <Ionicons name="person" size={36} color="#fff" />
-          </LinearGradient>
-        </View>
-        <Text style={styles.userName}>زبون خدماتي</Text>
-        <Text style={styles.userPhone}>+966 5X XXX XXXX</Text>
-
-        <View style={styles.statsRow}>
-          <View style={styles.statBox}>
-            <Text style={styles.statNum}>{orders.length}</Text>
-            <Text style={styles.statLbl}>إجمالي الطلبات</Text>
-          </View>
-          <View style={[styles.statBox, styles.statBorder]}>
-            <Text style={styles.statNum}>{completedOrders}</Text>
-            <Text style={styles.statLbl}>تم التوصيل</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statNum}>4.8</Text>
-            <Text style={styles.statLbl}>تقييمك</Text>
-          </View>
-        </View>
-      </LinearGradient>
-
-      <View style={styles.menuSection}>
-        {MENU_ITEMS.map((item, i) => (
-          <Pressable
-            key={i}
-            style={({ pressed }) => [styles.menuItem, { opacity: pressed ? 0.7 : 1 }, i < MENU_ITEMS.length - 1 && styles.menuBorder]}
-          >
-            <View style={styles.menuLeft}>
-              <Ionicons name="chevron-forward" size={18} color={Colors.text3} />
-            </View>
-            <View style={styles.menuRight}>
-              <Text style={styles.menuLabel}>{item.label}</Text>
-              <Text style={styles.menuSub}>{item.sub}</Text>
-            </View>
-            <View style={[styles.menuIcon, { backgroundColor: Colors.teal + '15' }]}>
-              <Ionicons name={item.icon} size={20} color={Colors.teal} />
-            </View>
-          </Pressable>
-        ))}
-      </View>
-
-      <Pressable
-        style={styles.switchBtn}
-        onPress={() => {
-          setRole(null);
-          router.replace('/');
-        }}
+    <View style={styles.container}>
+      <ScrollView 
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: insets.bottom + 100 }
+        ]}
+        showsVerticalScrollIndicator={false}
       >
-        <Ionicons name="swap-horizontal-outline" size={20} color={Colors.orange} />
-        <Text style={styles.switchText}>تغيير الدور</Text>
-      </Pressable>
+        <LinearGradient
+          colors={[Colors.teal, Colors.tealDark]}
+          style={[styles.header, { paddingTop: insets.top + 20 }]}
+        >
+          <View style={styles.avatarContainer}>
+            <Ionicons name="person" size={60} color={Colors.white} />
+          </View>
+          <Text style={styles.headerName}>{currentUser?.name}</Text>
+          <Text style={styles.headerRole}>زبون</Text>
+        </LinearGradient>
 
-      <Pressable style={styles.logoutBtn} onPress={() => { setRole(null); router.replace('/'); }}>
-        <Ionicons name="log-out-outline" size={20} color={Colors.error} />
-        <Text style={styles.logoutText}>تسجيل الخروج</Text>
-      </Pressable>
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.cardTitle}>المعلومات الشخصية</Text>
+            <TouchableOpacity onPress={() => isEditing ? handleSave() : setIsEditing(true)}>
+              <Text style={styles.editButtonText}>
+                {isSaving ? 'جاري الحفظ...' : (isEditing ? 'حفظ' : 'تعديل')}
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-      <View style={{ height: 100 }} />
-    </ScrollView>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>الاسم الكامل</Text>
+            <TextInput
+              style={[styles.input, !isEditing && styles.inputDisabled]}
+              value={name}
+              onChangeText={setName}
+              editable={isEditing}
+              placeholder="الاسم الكامل"
+              textAlign="right"
+            />
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>البريد الإلكتروني</Text>
+            <TextInput
+              style={[styles.input, styles.inputDisabled]}
+              value={currentUser?.email}
+              editable={false}
+              textAlign="right"
+            />
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>رقم الجوال</Text>
+            <TextInput
+              style={[styles.input, !isEditing && styles.inputDisabled]}
+              value={phone}
+              onChangeText={setPhone}
+              editable={isEditing}
+              placeholder="رقم الجوال"
+              keyboardType="phone-pad"
+              textAlign="right"
+            />
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>آخر الطلبات</Text>
+          {customerOrders.length === 0 ? (
+            <Text style={styles.emptyText}>لا توجد طلبات سابقة</Text>
+          ) : (
+            customerOrders.map((order) => (
+              <View key={order.id} style={styles.orderItem}>
+                <View style={styles.orderInfo}>
+                  <Text style={styles.storeName}>{order.storeName}</Text>
+                  <Text style={styles.orderDate}>
+                    {new Date(order.createdAt).toLocaleDateString('ar-SA')}
+                  </Text>
+                </View>
+                <View style={styles.orderStatusContainer}>
+                  <Text style={styles.orderTotal}>{order.total.toFixed(2)} ر.س</Text>
+                  <View style={[styles.statusBadge, { backgroundColor: getStatusColor(order.status) + '20' }]}>
+                    <Text style={[styles.statusText, { color: getStatusColor(order.status) }]}>
+                      {getStatusText(order.status)}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            ))
+          )}
+        </View>
+
+        <TouchableOpacity style={styles.logoutButton} onPress={logout}>
+          <Ionicons name="log-out-outline" size={24} color={Colors.error} />
+          <Text style={styles.logoutText}>تسجيل الخروج</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.surface2 },
-  headerGrad: { paddingHorizontal: 20, paddingBottom: 30, alignItems: 'center' },
-  avatarWrap: { marginBottom: 14 },
-  avatar: {
-    width: 80, height: 80, borderRadius: 24,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: Colors.teal, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4, shadowRadius: 14, elevation: 8,
+  container: {
+    flex: 1,
+    backgroundColor: Colors.surface2,
   },
-  userName: { fontSize: 22, fontFamily: 'Cairo_700Bold', color: '#fff' },
-  userPhone: { fontSize: 14, fontFamily: 'Cairo_400Regular', color: 'rgba(255,255,255,0.5)', marginTop: 4, marginBottom: 20 },
-  statsRow: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 16, padding: 16, width: '100%' },
-  statBox: { flex: 1, alignItems: 'center' },
-  statBorder: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
-  statNum: { fontSize: 22, fontFamily: 'Cairo_700Bold', color: '#fff' },
-  statLbl: { fontSize: 11, fontFamily: 'Cairo_400Regular', color: 'rgba(255,255,255,0.5)', marginTop: 2 },
-  menuSection: { backgroundColor: '#fff', marginHorizontal: 20, marginTop: 20, borderRadius: 16, overflow: 'hidden' },
-  menuItem: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  menuBorder: { borderBottomWidth: 1, borderBottomColor: Colors.border },
-  menuLeft: {},
-  menuRight: { flex: 1 },
-  menuLabel: { fontSize: 15, fontFamily: 'Cairo_600SemiBold', color: Colors.text, textAlign: 'right' },
-  menuSub: { fontSize: 12, fontFamily: 'Cairo_400Regular', color: Colors.text3, marginTop: 2, textAlign: 'right' },
-  menuIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  switchBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    marginHorizontal: 20, marginTop: 16, backgroundColor: Colors.orange + '15',
-    borderRadius: 14, paddingVertical: 14,
+  scrollContent: {
+    flexGrow: 1,
   },
-  switchText: { fontSize: 15, fontFamily: 'Cairo_700Bold', color: Colors.orange },
-  logoutBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    marginHorizontal: 20, marginTop: 10, backgroundColor: Colors.error + '12',
-    borderRadius: 14, paddingVertical: 14,
+  header: {
+    paddingHorizontal: 20,
+    paddingBottom: 30,
+    alignItems: 'center',
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
   },
-  logoutText: { fontSize: 15, fontFamily: 'Cairo_700Bold', color: Colors.error },
+  avatarContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  headerName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: Colors.white,
+    marginBottom: 5,
+  },
+  headerRole: {
+    fontSize: 16,
+    color: 'rgba(255,255,255,0.8)',
+  },
+  card: {
+    backgroundColor: Colors.white,
+    marginHorizontal: 20,
+    marginTop: -20,
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 20,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
+  cardHeader: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: Colors.text,
+    textAlign: 'right',
+  },
+  editButtonText: {
+    color: Colors.teal,
+    fontWeight: '600',
+  },
+  inputGroup: {
+    marginBottom: 15,
+  },
+  label: {
+    fontSize: 14,
+    color: Colors.text2,
+    marginBottom: 5,
+    textAlign: 'right',
+  },
+  input: {
+    backgroundColor: Colors.surface2,
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 16,
+    color: Colors.text,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  inputDisabled: {
+    backgroundColor: Colors.surface3,
+    color: Colors.text3,
+  },
+  orderItem: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  orderInfo: {
+    alignItems: 'flex-end',
+  },
+  storeName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.text,
+    marginBottom: 4,
+  },
+  orderDate: {
+    fontSize: 12,
+    color: Colors.text3,
+  },
+  orderStatusContainer: {
+    alignItems: 'flex-start',
+  },
+  orderTotal: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: Colors.teal,
+    marginBottom: 4,
+  },
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: Colors.text3,
+    marginTop: 10,
+  },
+  logoutButton: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.white,
+    marginHorizontal: 20,
+    padding: 15,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: Colors.error + '40',
+  },
+  logoutText: {
+    marginRight: 10,
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.error,
+  },
 });

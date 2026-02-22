@@ -7,20 +7,48 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
 import { AppProvider } from "@/context/AppContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import {
   Cairo_400Regular,
   Cairo_600SemiBold,
   Cairo_700Bold,
   useFonts,
 } from "@expo-google-fonts/cairo";
-import { View } from "react-native";
+import { View, ActivityIndicator } from "react-native";
+import { Colors } from "@/constants/colors";
 
 SplashScreen.preventAutoHideAsync();
 
 function RootLayoutNav() {
+  const { isAuthenticated, isLoading, currentUser } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (!isAuthenticated) {
+        router.replace("/(auth)/login");
+      } else {
+        // Redirect to appropriate tab based on role
+        const role = currentUser?.role;
+        if (role === 'admin') router.replace("/(admin)");
+        else if (role === 'store') router.replace("/(store)");
+        else if (role === 'driver') router.replace("/(driver)");
+        else router.replace("/(customer)");
+      }
+    }
+  }, [isAuthenticated, isLoading, currentUser]);
+
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.navy }}>
+        <ActivityIndicator size="large" color={Colors.teal} />
+      </View>
+    );
+  }
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="(auth)" />
       <Stack.Screen name="(customer)" />
       <Stack.Screen name="(store)" />
       <Stack.Screen name="(driver)" />
@@ -52,14 +80,17 @@ export default function RootLayout() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <KeyboardProvider>
-            <AppProvider>
-              <RootLayoutNav />
-            </AppProvider>
-          </KeyboardProvider>
-        </GestureHandlerRootView>
+        <AuthProvider>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <KeyboardProvider>
+              <AppProvider>
+                <RootLayoutNav />
+              </AppProvider>
+            </KeyboardProvider>
+          </GestureHandlerRootView>
+        </AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );
 }
+

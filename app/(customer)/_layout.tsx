@@ -15,7 +15,7 @@ function NativeTabLayout() {
         <Label>الرئيسية</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="orders">
-        <Icon sf={{ default: "list.bullet", selected: "list.bullet.fill" }} />
+        <Icon sf={{ default: "list.bullet", selected: "list.bullet" }} />
         <Label>طلباتي</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="cart">
@@ -24,7 +24,7 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
         <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>حسابي</Label>
+        <Label>الملف الشخصي</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -80,7 +80,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          tabBarLabel: "حسابي",
+          tabBarLabel: "الملف الشخصي",
           tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} />,
         }}
       />

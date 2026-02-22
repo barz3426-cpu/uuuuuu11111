@@ -11,6 +11,9 @@ import { Colors } from '@/constants/colors';
 import { useApp, Order } from '@/context/AppContext';
 import MapWebView, { MapWebViewRef } from '@/components/MapWebView';
 
+import * as Location from 'expo-location';
+import { apiRequest } from '@/lib/query-client';
+
 const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
 
 // Simulated restaurant coords per store
@@ -189,6 +192,36 @@ export default function DriverMapScreen() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [phase, setPhase] = useState<DeliveryPhase>('idle');
   const [routeInfo, setRouteInfo] = useState<{ duration: number; distance: string } | null>(null);
+  const locationInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (phase === 'to_customer' && selectedOrder) {
+      const updateLocation = async () => {
+        try {
+          const { status } = await Location.requestForegroundPermissionsAsync();
+          if (status !== 'granted') return;
+          const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+          await apiRequest('POST', '/api/driver/location', {
+            orderId: selectedOrder.id,
+            lat: loc.coords.latitude,
+            lng: loc.coords.longitude,
+          });
+        } catch (err) {
+          console.error('Error updating driver location:', err);
+        }
+      };
+      updateLocation();
+      locationInterval.current = setInterval(updateLocation, 10000);
+    } else {
+      if (locationInterval.current) {
+        clearInterval(locationInterval.current);
+        locationInterval.current = null;
+      }
+    }
+    return () => {
+      if (locationInterval.current) clearInterval(locationInterval.current);
+    };
+  }, [phase, selectedOrder]);
 
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const bottomPad = Platform.OS === 'web' ? 34 : insets.bottom;

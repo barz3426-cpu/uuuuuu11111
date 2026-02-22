@@ -16,6 +16,7 @@ const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; bg: str
   out_for_delivery: { label: 'في الطريق', color: '#06B6D4', bg: '#CFFAFE' },
   delivered: { label: 'تم التوصيل', color: '#22C55E', bg: '#DCFCE7' },
   rejected: { label: 'مرفوض', color: '#EF4444', bg: '#FEE2E2' },
+  cancelled: { label: 'ملغي', color: '#6B7280', bg: '#F3F4F6' },
 };
 
 function OrderCard({ order, onAccept, onReject, onPrepare }: {
