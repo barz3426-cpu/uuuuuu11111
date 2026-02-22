@@ -143,7 +143,7 @@ function buildDriverMapHTML(token: string, orders: Order[]): string {
       if(!order)return;
       if(activePopup){activePopup.remove();activePopup=null;}
       post({type:'ORDER_ACCEPTED',id:orderId});
-      drawRoute([driverLng,driverLat],order.restaurantCoords,'restaurant',orderId);
+      // RN will send DRAW_TO_RESTAURANT after accepting
     }
 
     function clearRoute(){
@@ -173,6 +173,9 @@ function buildDriverMapHTML(token: string, orders: Order[]): string {
     window.addEventListener('message',function(e){
       try{
         var msg=typeof e.data==='string'?JSON.parse(e.data):e.data;
+        if(msg.type==='DRAW_TO_RESTAURANT'){
+          drawRoute([driverLng,driverLat],msg.restaurantCoords,'restaurant',msg.orderId);
+        }
         if(msg.type==='DRAW_TO_CUSTOMER'){
           drawRoute(msg.restaurantCoords,msg.customerCoords,'customer',msg.orderId);
         }
@@ -257,6 +260,12 @@ export default function DriverMapScreen() {
             setPhase('to_restaurant');
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             updateOrderStatus(order.id, 'accepted');
+            // Draw route from driver to restaurant immediately after accepting
+            mapRef.current?.send({
+              type: 'DRAW_TO_RESTAURANT',
+              orderId: order.id,
+              restaurantCoords: getRestaurantCoords(order),
+            });
           }
           break;
         }
@@ -403,7 +412,7 @@ export default function DriverMapScreen() {
             <Pressable style={styles.actionBtn} onPress={handleArrivedAtRestaurant}>
               <LinearGradient colors={['#8B5CF6', '#6D28D9']} style={styles.actionBtnGrad}>
                 <Ionicons name="storefront" size={20} color="#fff" />
-                <Text style={styles.actionBtnText}>وصلت للمطعم — ابدأ رحلة الزبون</Text>
+                <Text style={styles.actionBtnText}>وصلت</Text>
               </LinearGradient>
             </Pressable>
           )}
@@ -412,7 +421,7 @@ export default function DriverMapScreen() {
             <Pressable style={styles.actionBtn} onPress={handleDelivered}>
               <LinearGradient colors={['#22C55E', '#15803D']} style={styles.actionBtnGrad}>
                 <Ionicons name="checkmark-done-circle" size={20} color="#fff" />
-                <Text style={styles.actionBtnText}>تم التوصيل للزبون ✓</Text>
+                <Text style={styles.actionBtnText}>وصلت للزبون ✓</Text>
               </LinearGradient>
             </Pressable>
           )}
