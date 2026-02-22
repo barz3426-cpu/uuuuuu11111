@@ -1,6 +1,6 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import WebView from 'react-native-webview';
-import { StyleProp, ViewStyle } from 'react-native';
+import { StyleProp, ViewStyle, Platform, View, Text, StyleSheet } from 'react-native';
 
 export interface MapWebViewRef {
   send: (msg: object) => void;
@@ -27,9 +27,34 @@ const MapWebView = forwardRef<MapWebViewRef, Props>(function MapWebView(
         })();
         true;
       `;
-      webRef.current?.injectJavaScript(js);
+      if (Platform.OS === 'web') {
+        const iframe = document.getElementsByTagName('iframe')[0];
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage(msg, '*');
+        }
+      } else {
+        webRef.current?.injectJavaScript(js);
+      }
     },
   }));
+
+  if (Platform.OS === 'web') {
+    return (
+      <View style={[styles.container, style]}>
+        <iframe
+          srcDoc={html}
+          style={{ width: '100%', height: '100%', border: 'none' }}
+          onLoad={() => {
+            window.addEventListener('message', (e) => {
+              if (e.data && typeof e.data === 'object') {
+                onMessage({ nativeEvent: { data: JSON.stringify(e.data) } });
+              }
+            });
+          }}
+        />
+      </View>
+    );
+  }
 
   return (
     <WebView
@@ -50,6 +75,13 @@ const MapWebView = forwardRef<MapWebViewRef, Props>(function MapWebView(
       allowsBackForwardNavigationGestures={false}
     />
   );
+});
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    overflow: 'hidden',
+  },
 });
 
 export default MapWebView;
